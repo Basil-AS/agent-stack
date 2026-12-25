@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="116" viewBox="0 0 460 116" role="img" aria-labelledby="title">
+  <title id="title">Открыть установщик для macOS</title>
+  <rect x="1" y="1" width="458" height="114" rx="15" fill="#16292f" stroke="#386354" stroke-width="2"/>
+  <rect x="18" y="24" width="66" height="66" rx="13" fill="#24483e"/>
+  <path d="M51 36v28m-11-9 11 11 11-11M35 76h32" fill="none" stroke="#7ee2b2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <g font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+    <text x="100" y="44" font-size="23" font-weight="700" fill="#eefbf4">Установщик macOS</text>
+    <text x="100" y="71" font-size="17" fill="#9cc8b6">install-agent-stack.sh</text>
+    <text x="100" y="91" font-size="13" fill="#83b49f">Открыть и скачать файл</text>
+  </g>
+  <path d="M420 40h16v16m0-16-18 18" fill="none" stroke="#7ee2b2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
