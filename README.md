@@ -53,7 +53,7 @@ gh auth login
 
 | Область | Источник | Что используется |
 |:---|:---|:---|
-| Инженерный цикл | [Addy Osmani Agent Skills](https://github.com/addyosmani/agent-skills) | Основной набор: планирование, реализация, тестирование, анализ и проверка. Без дублирующих UI/DevTools-скиллов и мета-роутера. |
+| Инженерный цикл | [Addy Osmani Agent Skills](https://github.com/addyosmani/agent-skills) | Основной набор: планирование, реализация, тестирование, анализ и проверка. Исключены `frontend-ui-engineering`, `browser-testing-with-devtools` и `using-agent-skills`. |
 | Выбор решений | [Everything Claude Code](https://github.com/affaan-m/ECC) | Только `search-first`: поиск существующих инструментов и зрелых библиотек. |
 | Свежие технологии | [Last30Days](https://github.com/mvanhorn/last30days-skill) | Обзор свежих публичных сигналов сообщества, когда это полезно; факты проверяются по первоисточникам. |
 | Документация | [Context7](https://github.com/upstash/context7) | CLI `ctx7` и `find-docs`; актуальные справочники и API. |
@@ -61,14 +61,14 @@ gh auth login
 | Сайты и лендинги | [Taste Skill](https://github.com/Leonxlnx/taste-skill) | `design-taste-frontend`. |
 | Продуктовый дизайн | [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Дизайн приложений, дашбордов, Mini Apps и дизайн-систем. |
 | Аудит интерфейса | [Impeccable](https://github.com/pbakaus/impeccable) | CLI-детектор: дополнительная проверка исходников интерфейса, не отдельный визуальный руководитель. |
-| React | [Vercel Agent Skills](https://github.com/vercel-labs/agent-skills) | `react-best-practices`, `composition-patterns`. |
+| React и веб-стандарты | [Vercel Agent Skills](https://github.com/vercel-labs/agent-skills) | Только `react-best-practices`, `composition-patterns`, `web-design-guidelines` (инженерия, доступность и аудит; без деплоя на Vercel). |
 | Android | [Google Android Skills](https://github.com/android/skills) | Официальный каталог Google с проверкой реальной сборки и тестов проекта. |
 | Compose | [Compose Skill](https://github.com/Meet-Miyani/compose-skill) | Справочный набор по архитектуре и UI, загружаемый по необходимости. |
 | Compose Performance | [Skydoves](https://github.com/skydoves/compose-performance-skills) | Справочные навыки диагностики стабильности, рекомпозиций и производительности. |
 | Kotlin | [Kotlin Agent Skills](https://github.com/Kotlin/kotlin-agent-skills) | Справочный набор Kotlin; для Android приоритет у официальных Android Skills. |
 | Python | [Astral Agent Plugins](https://github.com/astral-sh/agent-plugins) | `uv`, `ruff`, `ty`. |
 | Bash | [Wshobson Agents](https://github.com/wshobson/agents) | `bash-defensive-patterns`, `bats-testing-patterns`, `shellcheck-configuration`. |
-| Безопасность | [Trail of Bits Skills](https://github.com/trailofbits/skills) | `sharp-edges`, `insecure-defaults`. |
+| Безопасность | [Trail of Bits Skills](https://github.com/trailofbits/skills) | `sharp-edges`, `insecure-defaults`, `agentic-actions-auditor` (ИИ в GitHub Actions), `supply-chain-risk-auditor` (риски зависимостей). |
 | Диаграммы | [Diagram Design](https://github.com/cathrynlavery/diagram-design) | Схемы архитектуры и технической документации; Mermaid — для простых поддерживаемых схем. |
 
 ## Инструменты CLI
@@ -81,6 +81,7 @@ gh auth login
 | Браузерные проверки | `agent-browser` |
 | Документация | `ctx7` |
 | Дизайн и проверка интерфейса | `uipro`, `impeccable` |
+| Анимированные SVG-схемы | [`wirepulse`](https://github.com/Rynia/wirepulse) — генерация из `.wp`/Mermaid и проверка SVG для GitHub README |
 | Сценарии, GIF и видео | `vhs`, `ffmpeg`, `gifsicle` |
 | Bash | `shellcheck`, `shfmt`, `bats` |
 | Python | `uv`, `ruff`, `ty` |
@@ -108,6 +109,8 @@ flowchart TD
 - `~/.local/share/universal-agent-stack/` — изолированные npm-инструменты, манифест, справочные наборы и резервные копии.
 
 Один основной workflow дополняется профильными навыками. Для веб-задач глобальным браузерным драйвером служит Agent Browser. Firefox используется, если поддерживается установленной версией; отсутствие нужного браузера или реального устройства отмечается как ограничение. Уже существующие тестовые зависимости проектов не заменяются автоматически.
+
+Для статических схем используются Mermaid и Diagram Design. Wirepulse подключается только при необходимости анимировать архитектурный поток: `wirepulse build architecture.wp -o docs/architecture.svg`, затем `wirepulse validate docs/architecture.svg`. Исходник схемы сохраняется; для GitHub проверяется отображение и предусмотрен статический вариант.
 
 **Режим без дублирования:** не добавляются Superpowers, полный ECC, Compound Engineering, Oh My Codex, Playwright MCP, Context7 MCP и Chrome DevTools MCP. Ранее настроенные сторонние MCP и правила сохраняются; установщик сообщает о пересечениях.
 
