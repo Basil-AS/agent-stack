@@ -17,8 +17,8 @@
 </p>
 
 <p align="center">
-  <a href="install-agent-stack.sh"><img src="docs/assets/installer.svg" alt="Открыть и скачать установщик macOS" width="46%"></a>
-  <a href="AGENTS.md"><img src="docs/assets/rules.svg" alt="Открыть глобальные правила агента" width="46%"></a>
+  <a href="install-agent-stack.sh"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/installer.svg"><img src="docs/assets/installer-light.svg" alt="Открыть и скачать установщик macOS" width="46%"></picture></a>
+  <a href="AGENTS.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/rules.svg"><img src="docs/assets/rules-light.svg" alt="Открыть глобальные правила агента" width="46%"></picture></a>
 </p>
 
 ## Быстрый старт
@@ -59,16 +59,16 @@ gh auth login
 | Документация | [Context7](https://github.com/upstash/context7) | CLI `ctx7` и `find-docs`; актуальные справочники и API. |
 | Браузер | [Agent Browser](https://github.com/vercel-labs/agent-browser) | CLI и discovery skill; UI-проверки, взаимодействия, скриншоты, видео и диагностика. |
 | Сайты и лендинги | [Taste Skill](https://github.com/Leonxlnx/taste-skill) | `design-taste-frontend`. |
-| Продуктовый дизайн | [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Дизайн приложений, дашбордов, Mini Apps и дизайн-систем. |
+| Продуктовый дизайн | [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | Только ядро `ui-ux-pro-max`: дизайн приложений, дашбордов, Mini Apps и дизайн-систем. Без шести дополнительных пересекающихся навыков. |
 | Аудит интерфейса | [Impeccable](https://github.com/pbakaus/impeccable) | CLI-детектор: дополнительная проверка исходников интерфейса, не отдельный визуальный руководитель. |
 | React и веб-стандарты | [Vercel Agent Skills](https://github.com/vercel-labs/agent-skills) | Только `react-best-practices`, `composition-patterns`, `web-design-guidelines` (инженерия, доступность и аудит; без деплоя на Vercel). |
-| Android | [Google Android Skills](https://github.com/android/skills) | Официальный каталог Google с проверкой реальной сборки и тестов проекта. |
+| Android | [Google Android Skills](https://github.com/android/skills) | Официальный каталог Google вне глобального discovery, в `reference-packs/android`; выбираются только нужные навыки по манифесту. |
 | Compose | [Compose Skill](https://github.com/Meet-Miyani/compose-skill) | Справочный набор по архитектуре и UI, загружаемый по необходимости. |
 | Compose Performance | [Skydoves](https://github.com/skydoves/compose-performance-skills) | Справочные навыки диагностики стабильности, рекомпозиций и производительности. |
 | Kotlin | [Kotlin Agent Skills](https://github.com/Kotlin/kotlin-agent-skills) | Справочный набор Kotlin; для Android приоритет у официальных Android Skills. |
 | Python | [Astral Agent Plugins](https://github.com/astral-sh/agent-plugins) | `uv`, `ruff`, `ty`. |
 | Bash | [Wshobson Agents](https://github.com/wshobson/agents) | `bash-defensive-patterns`, `bats-testing-patterns`, `shellcheck-configuration`. |
-| Безопасность | [Trail of Bits Skills](https://github.com/trailofbits/skills) | `sharp-edges`, `insecure-defaults`, `agentic-actions-auditor` (ИИ в GitHub Actions), `supply-chain-risk-auditor` (риски зависимостей). |
+| Безопасность | [Trail of Bits Skills](https://github.com/trailofbits/skills) | `sharp-edges`, `agentic-actions-auditor` (ИИ в GitHub Actions), `supply-chain-risk-auditor` (риски зависимостей); `insecure-defaults` — справочный корпус, без запуска Claude-специфичного workflow. |
 | Диаграммы | [Diagram Design](https://github.com/cathrynlavery/diagram-design) | Схемы архитектуры и технической документации; Mermaid — для простых поддерживаемых схем. |
 
 ## Инструменты CLI
@@ -102,17 +102,24 @@ flowchart TD
     E -->|Если разрешено| F["GitHub · CI/CD · релиз и attestations"]
 ```
 
-Сборка использует общий каталог `~/.agents/skills/` и отдельные глобальные инструкции Codex и Antigravity. Взаимозависимые Compose/Kotlin-наборы хранятся как справочные библиотеки, чтобы не засорять глобальное обнаружение навыков.
+Сборка использует общий каталог `~/.agents/skills/` и отдельные глобальные инструкции Codex и Antigravity. Официальный Android, Compose, Kotlin и Insecure Defaults размещаются отдельно как справочные библиотеки для загрузки по необходимости. Это сокращает объём глобального обнаружения; дополнительные UI/UX Pro Max навыки и старый DevTools MCP не добавляются.
 
 - `~/.codex/AGENTS.md` — правила Codex (либо активный `AGENTS.override.md`).
 - `~/.gemini/AGENTS.md` — правила Antigravity.
-- `~/.local/share/universal-agent-stack/` — изолированные npm-инструменты, манифест, справочные наборы и резервные копии.
+- `~/.local/share/universal-agent-stack/` — изолированные npm-инструменты, манифест, резервные копии и пять on-demand библиотек (`android`, `compose-kit`, `compose-performance`, `kotlin`, `insecure-defaults`).
+- Установщик показывает число управляемых глобальных навыков и байты их YAML-метаданных (это не точный подсчёт токенов). Правила около 15 КБ; при превышении 24 000 байт объединённого файла Antigravity установка остановится до изменения конфигурации, а `--check` покажет предупреждение. Включаемые извне файлы могут дополнительно увеличить объём. См. [лимиты правил](https://antigravity.google/docs/rules/) и [навыков](https://antigravity.google/docs/skills/).
 
 Один основной workflow дополняется профильными навыками. Для веб-задач глобальным браузерным драйвером служит Agent Browser. Firefox используется, если поддерживается установленной версией; отсутствие нужного браузера или реального устройства отмечается как ограничение. Уже существующие тестовые зависимости проектов не заменяются автоматически.
 
 Для статических схем используются Mermaid и Diagram Design. Wirepulse подключается только при необходимости анимировать архитектурный поток: `wirepulse build architecture.wp -o docs/architecture.svg`, затем `wirepulse validate docs/architecture.svg`. Исходник схемы сохраняется; для GitHub проверяется отображение и предусмотрен статический вариант.
 
 **Режим без дублирования:** не добавляются Superpowers, полный ECC, Compound Engineering, Oh My Codex, Playwright MCP, Context7 MCP и Chrome DevTools MCP. Ранее настроенные сторонние MCP и правила сохраняются; установщик сообщает о пересечениях.
+
+## Antigravity Web и облачные контейнеры
+
+Этот установщик рассчитан на macOS и не запускается в Linux-контейнере. Для облачного проекта используйте поддерживаемый личный skill и project-scoped environment setup. Канонические правила — [AGENTS.md](AGENTS.md); не дублируйте их полным текстом в нескольких всегда активных правилах. Сохраняйте setup-скрипт и пользовательскую конфигурацию вне рабочего Git-дерева; определяйте пути по реальному окружению.
+
+Стартовый запрос: «Настрой среду проекта по моему личному стандарту и AGENTS.md: определи стек, создай идемпотентный project-scoped setup, установи только нужные зависимости, проверь повторный запуск и отсутствие служебных файлов в Git. Не меняй авторство и подпись коммитов». Реальную доступность облачных возможностей проверьте по интерфейсу и [документации Antigravity](https://antigravity.google/docs/customization-discovery/). Локальные исключения Git не скрывают уже отслеживаемые файлы.
 
 ## Безопасность и обновления
 
@@ -126,7 +133,7 @@ flowchart TD
 
 По умолчанию Git-ревизии выбираются с выдержкой не менее семи дней по дате коммита, а их SHA и версии npm-инструментов сохраняются в локальном манифесте. Эта выдержка — дополнительная мера, а не проверка криптографической подписи или гарантия отсутствия уязвимостей; на npm-пакеты она не распространяется. Отключить выдержку можно явно через `--min-age-days 0`.
 
-Локальные правила пользователя сохраняются. Установщик обслуживает только собственные маркерные блоки и управляемые файлы; прежние записи браузерного MCP удаляются только при точном совпадении с созданными предыдущей версией установщика. Неуправляемые конфигурации не отключаются автоматически.
+Локальные правила пользователя сохраняются. Установщик обслуживает только собственные маркерные блоки и управляемые файлы; прежние записи браузерного MCP удаляются из Codex, Antigravity App и CLI только при точном совпадении с созданными предыдущей версией установщика. Ранее управляемые, неизменённые Android/UI/UX-навыки, перенесённые в справочные наборы или исключённые, удаляются из глобального каталога с резервной копией. Неуправляемые конфигурации не отключаются автоматически.
 
 [AGENTS.md](AGENTS.md) задаёт правила использования актуальной документации, реального тестирования, приватности, Git-авторства, подписания коммитов и GitHub-автоматизации. Создание релизов, публикация артефактов и изменение доступа производятся только в согласованных границах. Доступность GitHub Artifact Attestations и неизменяемых релизов зависит от настроек репозитория и тарифа.
 
@@ -139,10 +146,12 @@ agent-stack/
 ├── README.md
 ├── AGENTS.md
 ├── install-agent-stack.sh
+├── LICENSE
+├── .github/workflows/ci.yml
 └── docs/assets/
     ├── hero.svg
-    ├── installer.svg
-    └── rules.svg
+    ├── installer.svg / installer-light.svg
+    └── rules.svg / rules-light.svg
 ```
 
-Сами upstream-скиллы не копируются в этот репозиторий: их загружает установщик по указанным источникам. Каждый компонент сохраняет собственную upstream-лицензию.
+Сами upstream-скиллы не копируются в этот репозиторий: их загружает установщик по указанным источникам. Собственные исходники и правила этого репозитория доступны по [MIT](LICENSE). Каждый upstream-компонент сохраняет свою лицензию.

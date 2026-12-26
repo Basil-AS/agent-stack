@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="116" viewBox="0 0 460 116" role="img" aria-labelledby="title">
+  <title id="title">Открыть универсальные правила AGENTS.md</title>
+  <rect x="1" y="1" width="458" height="114" rx="15" fill="#f1f7fc" stroke="#afc6d9" stroke-width="2"/>
+  <rect x="18" y="24" width="66" height="66" rx="13" fill="#dfedf6"/>
+  <path d="M37 38h21l10 10v27H37zM58 38v11h10M44 57h18m-18 8h13" fill="none" stroke="#205d85" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <g font-family="system-ui, -apple-system, Segoe UI, sans-serif">
+    <text x="100" y="44" font-size="23" font-weight="700" fill="#203d51">Правила агента</text>
+    <text x="100" y="71" font-size="17" fill="#365d76">AGENTS.md</text>
+    <text x="100" y="91" font-size="13" fill="#48677a">Исследование → реализация → QA</text>
+  </g>
+  <path d="M420 40h16v16m0-16-18 18" fill="none" stroke="#205d85" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
