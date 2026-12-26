@@ -4,12 +4,14 @@
 
 <h1 align="center">Agent Stack</h1>
 <p align="center">
-  Универсальная CLI-first конфигурация для OpenAI Codex и Google Antigravity на macOS.<br>
+  Руководства для AI-агентов в терминале и облаке. Установщик набора Codex и Antigravity для macOS.<br>
   Один инженерный цикл, общий каталог навыков и специализированные инструменты без конкурирующих оркестраторов.
 </p>
 
 <p align="center">
   <a href="#настройка-агентов">Руководства</a> ·
+  <a href="docs/instructions.md">Промпты</a> ·
+  <a href="docs/git-signing.md">Git и подпись</a> ·
   <a href="#быстрый-старт">Установщик</a> ·
   <a href="#каталог-навыков">Навыки</a> ·
   <a href="#инструменты-cli">CLI</a> ·
@@ -26,11 +28,22 @@
 
 | Где работаете | С чего начать |
 |:---|:---|
-| **Терминал macOS** | [Установить Claude Code, Codex или Antigravity](docs/macos.md), подключить личные правила и проверить загрузку. |
-| **Браузер** | [Настроить Antigravity Web, Codex Cloud, ChatGPT, Gemini и Claude](docs/web.md). Там же краткая памятка для Copilot, Cursor, OpenCode и Gemini CLI. |
-| **Репозиторий или контейнер** | [Подготовить окружение проекта](docs/environments.md) на локальной машине, через SSH, в WSL или облаке. Внутри стартовый запрос, пример setup и правила атрибуции коммитов. |
+| **Терминал** | [Установить Claude Code, Codex или Antigravity](docs/macos.md) на macOS, Linux, Windows или WSL. |
+| **Браузер** | [Настроить Antigravity Web, Codex Cloud, ChatGPT, Gemini и Claude](docs/web.md). Там же памятка для Copilot, Cursor и OpenCode. |
+| **Инструкции и системные промпты** | [Выбрать нужный слой](docs/instructions.md), скопировать личный текст, проектный шаблон или навык. |
+| **SSH, VM, контейнер или облако** | [Подготовить окружение проекта](docs/environments.md) и проверить его из оболочки агента. |
+| **Git и GitHub** | [Проверить gh, SSH и доступные ключи](docs/git-signing.md), выбрать подпись и подтвердить её. |
 
-Для быстрого старта возьмите [короткий шаблон предпочтений](docs/examples/personal-instructions.md) и [навык my-github-rules](docs/examples/my-github-rules/). Инструкции на этих страницах можно применять по одной. Установщик ниже предназначен для полной настройки Agent Stack на macOS.
+### Первая проверка Git
+
+В клоне Agent Stack запустите:
+
+```bash
+python3 scripts/git-doctor.py
+python3 scripts/git-doctor.py --repo /path/to/project --github --probe
+```
+
+Первая команда выполняет местную диагностику. Вторая проверяет GitHub и пробует подписать временный объект Git. В Windows используйте `py -3` вместо `python3`. [Как прочитать результат и настроить подпись](docs/git-signing.md).
 
 ## Быстрый старт
 
@@ -47,13 +60,7 @@ bash install-agent-stack.sh
 
 3. Перезапустите Codex и Antigravity.
 
-Если GitHub CLI ещё не авторизован, отдельно выполните:
-
-```bash
-gh auth login
-```
-
-Для подписания коммитов используется уже настроенный ключ Git. Установщик не генерирует ключи, не загружает их и не изменяет настройки авторства или подписи.
+Для доступа к GitHub и подписи коммитов используйте [отдельное руководство](docs/git-signing.md). Для Linux, Windows и облака начните с [таблицы сценариев](#настройка-агентов).
 
 > [!NOTE]
 > `--check` не записывает файлы; `--self-test` проверяет внутреннюю логику без загрузок. Полная установка на физическом Mac пока не подтверждена. Проверки браузера выполняются самим установщиком при полноценном запуске.
@@ -153,8 +160,11 @@ agent-stack/
 ├── install-agent-stack.sh
 ├── LICENSE
 ├── .github/workflows/ci.yml
+├── scripts/git-doctor.py
+├── tests/
 └── docs/
     ├── macos.md · web.md · environments.md
+    ├── instructions.md · git-signing.md
     ├── examples/
     └── assets/
 ```
