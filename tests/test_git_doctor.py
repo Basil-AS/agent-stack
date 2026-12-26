@@ -48,7 +48,10 @@ class GitDoctorTests(unittest.TestCase):
         return self.command("git", "-C", str(self.repo), *args, check=check)
 
     def doctor(self, *args, check=True):
-        return self.command(sys.executable, str(SCRIPT), "--repo", str(self.repo), *args, check=check)
+        result = self.command(sys.executable, str(SCRIPT), "--repo", str(self.repo), *args, check=False)
+        if check:
+            self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
+        return result
 
     def test_inventory_leaves_repo_and_home_unchanged(self):
         before = (self.repo / ".git" / "config").read_bytes()
