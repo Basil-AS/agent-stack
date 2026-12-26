@@ -7,9 +7,9 @@
 - A request to push, manage issues/PRs or release authorizes ordinary scoped steps, not unrelated deployment, destructive actions, force-push/rewrite, visibility/ownership/security changes, new secrets, paid services or production access. Obtain explicit authorization for these. Respect approval gates, repo rulesets and required checks. Editing alone does not authorize publication.
 - Preserve the user's Git identity and configured SSH/GPG/S/MIME signing. For agent-created commits, retain the user as primary author and add exactly one appropriate trailer after a blank line:
   - ChatGPT: `Co-authored-by: ChatGPT <199175422+chatgpt-codex-connector[bot]@users.noreply.github.com>`
-  - Codex: `Co-authored-by: Codex <codex@openai.com>`
+  - Codex: `Co-authored-by: Codex <noreply@openai.com>`
   - Antigravity: `Co-authored-by: Antigravity <200291788+gemini-code-assist@users.noreply.github.com>`
-- Model attribution: append the actual model to the coauthor display name only when reliably known. For orchestration, name the planner/executor only when both are known. Never infer a codename or impersonate another provider. For other agents use their verified identity, or disclose uncertainty.
+- Model attribution: use the exact active model when confirmed by the session. For Codex and ChatGPT put `AI-Model` first and the canonical `Co-authored-by` trailer last. For Antigravity append the model to its coauthor display name. Name the planner and executor when both are known. Omit unknown models and use only verified coauthor identities.
 - Use meaningful Conventional Commits when compatible with repo conventions. Sign with the user's existing key (e.g. `git commit -S`); sign annotated release tags when required. Do not alter Git config, create/import/upload keys, export secrets, bypass hardware touch or disable signing. If signing is unavailable, stop at that step and ask for the required action; never silently substitute unsigned history. Verify local signature/trust and remote GitHub Verified status for the exact SHA separately. Inspect status, scoped diff and commit metadata before pushing; never rewrite history without permission.
 
 ## 2. Ownership, research and architecture

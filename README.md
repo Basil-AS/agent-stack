@@ -9,7 +9,8 @@
 </p>
 
 <p align="center">
-  <a href="#быстрый-старт">Быстрый старт</a> ·
+  <a href="#настройка-агентов">Руководства</a> ·
+  <a href="#быстрый-старт">Установщик</a> ·
   <a href="#каталог-навыков">Навыки</a> ·
   <a href="#инструменты-cli">CLI</a> ·
   <a href="#как-это-работает">Архитектура</a> ·
@@ -20,6 +21,16 @@
   <a href="install-agent-stack.sh"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/installer.svg"><img src="docs/assets/installer-light.svg" alt="Открыть и скачать установщик macOS" width="46%"></picture></a>
   <a href="AGENTS.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/rules.svg"><img src="docs/assets/rules-light.svg" alt="Открыть глобальные правила агента" width="46%"></picture></a>
 </p>
+
+## Настройка агентов
+
+| Где работаете | С чего начать |
+|:---|:---|
+| **Терминал macOS** | [Установить Claude Code, Codex или Antigravity](docs/macos.md), подключить личные правила и проверить загрузку. |
+| **Браузер** | [Настроить Antigravity Web, Codex Cloud, ChatGPT, Gemini и Claude](docs/web.md). Там же краткая памятка для Copilot, Cursor, OpenCode и Gemini CLI. |
+| **Репозиторий или контейнер** | [Подготовить окружение проекта](docs/environments.md) на локальной машине, через SSH, в WSL или облаке. Внутри стартовый запрос, пример setup и правила атрибуции коммитов. |
+
+Для быстрого старта возьмите [короткий шаблон предпочтений](docs/examples/personal-instructions.md) и [навык my-github-rules](docs/examples/my-github-rules/). Инструкции на этих страницах можно применять по одной. Установщик ниже предназначен для полной настройки Agent Stack на macOS.
 
 ## Быстрый старт
 
@@ -115,12 +126,6 @@ flowchart TD
 
 **Режим без дублирования:** не добавляются Superpowers, полный ECC, Compound Engineering, Oh My Codex, Playwright MCP, Context7 MCP и Chrome DevTools MCP. Ранее настроенные сторонние MCP и правила сохраняются; установщик сообщает о пересечениях.
 
-## Antigravity Web и облачные контейнеры
-
-Этот установщик рассчитан на macOS и не запускается в Linux-контейнере. Для облачного проекта используйте поддерживаемый личный skill и project-scoped environment setup. Канонические правила — [AGENTS.md](AGENTS.md); не дублируйте их полным текстом в нескольких всегда активных правилах. Сохраняйте setup-скрипт и пользовательскую конфигурацию вне рабочего Git-дерева; определяйте пути по реальному окружению.
-
-Стартовый запрос: «Настрой среду проекта по моему личному стандарту и AGENTS.md: определи стек, создай идемпотентный project-scoped setup, установи только нужные зависимости, проверь повторный запуск и отсутствие служебных файлов в Git. Не меняй авторство и подпись коммитов». Реальную доступность облачных возможностей проверьте по интерфейсу и [документации Antigravity](https://antigravity.google/docs/customization-discovery/). Локальные исключения Git не скрывают уже отслеживаемые файлы.
-
 ## Безопасность и обновления
 
 | Команда | Действие |
@@ -148,10 +153,10 @@ agent-stack/
 ├── install-agent-stack.sh
 ├── LICENSE
 ├── .github/workflows/ci.yml
-└── docs/assets/
-    ├── hero.svg
-    ├── installer.svg / installer-light.svg
-    └── rules.svg / rules-light.svg
+└── docs/
+    ├── macos.md · web.md · environments.md
+    ├── examples/
+    └── assets/
 ```
 
 Сами upstream-скиллы не копируются в этот репозиторий: их загружает установщик по указанным источникам. Собственные исходники и правила этого репозитория доступны по [MIT](LICENSE). Каждый upstream-компонент сохраняет свою лицензию.
