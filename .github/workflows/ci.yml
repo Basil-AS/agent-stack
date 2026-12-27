@@ -30,8 +30,10 @@ jobs:
           python-version: '3.13'
       - name: Bash syntax and self-test
         run: |
+          python scripts/embed-installer.py --check
           bash -n install-agent-stack.sh
           bash install-agent-stack.sh --self-test
+          python install-agent-stack.py --self-test
       - name: Git diagnostics and SSH signing probe
         run: python -m unittest discover -s tests
       - name: Embedded rules and SVG assets
@@ -51,8 +53,10 @@ jobs:
           PY
 
   portable-windows:
-    name: Git diagnostics (Windows)
+    name: Portable installer tests (Windows)
     runs-on: windows-latest
+    env:
+      PYTHONUTF8: "1"
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -61,6 +65,8 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.13'
+      - run: python scripts/embed-installer.py --check
+      - run: python install-agent-stack.py --self-test
       - run: python -m unittest discover -s tests
 
   workflow-security:

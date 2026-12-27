@@ -1,0 +1,21 @@
+# Virtualization and Proxmox
+
+## Read-only survey
+
+On the confirmed PVE node, inspect `pveversion`, `pvesh get /version`, `pvesh get /nodes`, `qm list`, `pct list`, `pvesm status`; on a cluster check `pvecm status` and `ha-manager status` if applicable. These may require rights; do not escalate automatically. Inspect target config with `qm config <vmid>` or `pct config <vmid>`. Output can contain private config, paths or keys; process only needed fields locally. Confirm target node, guest ID, guest type, current state, storage space, locks and ownership. On libvirt use authorized `virsh list --all`, `virsh dominfo <domain>`, `virsh domcapabilities` and inspect actual connection URI; do not assume system vs session instance.
+
+## API and credentials
+
+Use official API viewer plus the installed node's CLI schema (`pvesh usage <api-path> -v`, installed help such as `qm help <command>` and `pct help <command>`); compare endpoint, method, parameter schema and privileges to target version. A read-only token is default; use pool-scoped, privilege-separated write token only for authorized resources; verify effective permissions and TLS chain or approved pin. Never put tokens on command line/history, disable certificate checks or call unknown endpoints. A restricted sudo command list can still be root-equivalent through hooks, shell escapes, config or mount operations; do not treat it as isolation.
+
+Proxmox mutations can return a UPID. Poll on the executing node via task status; check stopped state and exit status, inspect failure details locally, then re-read guest/config and verify client health. Timeout is unknown outcome, not proof of failure; reconcile first. Use config digest/concurrency facilities when supported. Reserve IDs using inventory and check again to avoid races.
+
+## Guest lifecycle
+
+- VM: validate image/ISO checksum, architecture, machine type, disk bus/storage, CPU model and passthrough/migration requirements; cloud-init, QEMU guest agent and first-boot behavior vary by distribution. Template → clone → unique hostname, keys, MAC, IP and instance identity → provision → verify guest agent and network.
+- LXC: unprivileged by default; validate idmaps, bind/device mounts, backup inclusion, storage capability, nesting/security profile. Device passthrough and rootful nested runtimes may invalidate isolation. Keep root filesystem and data mount semantics explicit.
+- OCI: support introduced in PVE 9.1; PVE documentation has described application containers as a technology preview. Verify the installed release, exact support status (preview vs stable), storage/template support and current docs before using OCI registry/import features. Do not select preview features for critical workloads by default. Inspect image metadata and supported options. Validate entrypoint, environment, user, port, mount and persistent volumes; do not promise Compose parity. Recreate/rollback via verified image and data with compatible schema. Prefer digest-pinned images and verified provenance.
+- Snapshot only where supported, with adequate space and workload-consistent state; not a substitute for off-host backup. Do not snapshot memory/database blindly. Confirm snapshot/backup and recovery instructions before changing an existing guest.
+- Migrate only after confirming target storage, CPU compatibility, bridge/VLAN mapping, passthrough, capacity, quorum and HA state; select offline vs online according to support. Do not move multiple guests blindly.
+- For host maintenance/upgrade, inspect release-specific upgrade checker and vendor guidance, package repositories, kernel/driver, ZFS, cluster peer versions, backup, console access and maintenance window. Plan staged rollout; no blind distribution upgrade on PVE.
+- Host network or storage changes require explicit permission, out-of-band console, known-good config and tested time-limited recovery procedure. Never remotely alter the only management link without a recovery channel. Cluster membership, fencing, quorum and HA edits require separate impact assessment. Consult recent PVE release notes for changes in guest identity/backup tracking, HA maintenance, SDN and storage support rather than assuming old workflows. Check that the actual cluster can tolerate the failure; never force quorum to make an ordinary task work.

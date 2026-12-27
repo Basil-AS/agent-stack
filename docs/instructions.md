@@ -9,7 +9,8 @@
 | Язык и формат ответов во всех чатах | В личный файл агента или персонализацию на сайте | [Короткие личные инструкции](examples/personal-instructions.md) |
 | Сборка, тесты, архитектура и Git конкретного проекта | В корневой `AGENTS.md` или поддерживаемый проектный файл | [Шаблон AGENTS.md](examples/project-instructions.md) |
 | Повторяемая настройка среды и подготовка к публикации | В личный или разрешённый проектный каталог навыков | [Навык my-github-rules](examples/my-github-rules/) |
-| Полный набор правил и инструментов Agent Stack | Через установщик для macOS или выборочно в другом окружении | [Канонический AGENTS.md](../AGENTS.md) |
+| Telegram-боты, Rich Messages, Mini Apps, Widgets и Serverless | Единый навык Agent Stack | [telegram-development](../skills/telegram-development/) · [использование](telegram.md) |
+| Полный набор правил и инструментов Agent Stack | Через [профили и переносимый экспорт](profiles.md) | [Канонический AGENTS.md](../AGENTS.md) |
 
 ## Куда положить инструкции
 
@@ -31,3 +32,5 @@
 4. Проверьте в новом сеансе. Попросите агента назвать применимые файлы, одну команду тестов и активную модель, если она доступна в метаданных или интерфейсе. Сравните с фактической конфигурацией. Доступ к инструментам и ключам проверяйте отдельно.
 
 [Codex AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [Claude Code Memory](https://code.claude.com/docs/en/memory) · [Antigravity Rules](https://antigravity.google/docs/rules/).
+
+Для задач эксплуатации серверов, гипервизоров и self-hosted сервисов используйте [homelab-infrastructure](homelab.md). В облачной сессии проверяйте доступ к реальному целевому окружению; не подменяйте его средой агента.

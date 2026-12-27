@@ -60,7 +60,7 @@ rm -f "$installer"
 Для повторяемых задач скачайте папку [my-github-rules](examples/my-github-rules/) внутри ZIP-архива репозитория или возьмите её из клона и положите в `~/.agents/skills/` для Codex и Antigravity. Для Claude Code используйте `~/.claude/skills/` или каталог `skills/` внутри `CLAUDE_CONFIG_DIR`. Открывайте навык по имени: `$my-github-rules` в Codex, `/my-github-rules` в Antigravity и Claude Code. [Codex Skills](https://learn.chatgpt.com/docs/build-skills) · [Antigravity Skills](https://antigravity.google/docs/skills/) · [Claude Code Skills](https://code.claude.com/docs/en/skills).
 
 > [!TIP]
-> Если нужны полный набор навыков и утилиты Agent Stack для Codex и Antigravity, выполните [быстрый старт установщика](../README.md#быстрый-старт). Для одних личных правил достаточно шагов выше.
+> Если нужны профильные навыки Agent Stack для Codex и Antigravity, выполните [быстрый старт установщика](../README.md#быстрый-старт). Для одних личных правил достаточно шагов выше.
 
 ## 3. Проверьте в новом сеансе
 

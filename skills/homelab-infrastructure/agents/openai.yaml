@@ -1,0 +1,4 @@
+interface:
+  display_name: "Homelab Infrastructure"
+  short_description: "Design, operate and recover layered self-hosted infrastructure"
+  default_prompt: "Use $homelab-infrastructure to inspect the target, verify current platform contracts, plan safe changes and verify end-to-end health."
