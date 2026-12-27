@@ -36,7 +36,7 @@ exec "${python_cmd[@]}" - "$@" <<'AGENT_STACK_PYTHON'
 def bundle(name):
     root = ROOT / "skills" / name
     result = {}
-    for path in sorted(root.rglob("*")):
+    for path in sorted(root.rglob("*"), key=lambda p: p.relative_to(root).as_posix()):
         if path.is_symlink():
             raise ValueError(f"Unexpected symlink in {name}")
         if path.is_file() and "__pycache__" not in path.parts and path.suffix not in {".pyc", ".pyo"}:

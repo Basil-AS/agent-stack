@@ -252,7 +252,7 @@ def skill_name(path):
 def digest(path):
     if not path.is_dir() or path.is_symlink(): return None
     h = hashlib.sha256()
-    for p in sorted(path.rglob("*")):
+    for p in sorted(path.rglob("*"), key=lambda entry: entry.relative_to(path).as_posix()):
         if p.is_symlink():
             h.update(b"L" + p.relative_to(path).as_posix().encode() + b"\0" + os.readlink(p).encode())
         elif p.is_file():

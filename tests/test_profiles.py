@@ -24,6 +24,11 @@ def skill(path, name):
 
 
 class PlanTests(unittest.TestCase):
+    def test_embedded_catalog_order_is_case_sensitive_posix_order(self):
+        for bundle in (stack.TELEGRAM_SKILL, stack.HOMELAB_SKILL):
+            self.assertEqual(list(bundle), sorted(bundle))
+            self.assertEqual(next(iter(bundle)), "SKILL.md")
+
     def test_minimal_default_and_legacy_audit(self):
         self.assertEqual(stack.resolve_profiles(None, {}), ("minimal",))
         self.assertEqual(stack.resolve_profiles(None, {"skills": {"old": {}}}), ("minimal",))
