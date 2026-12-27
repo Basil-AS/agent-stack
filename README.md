@@ -67,7 +67,7 @@ bash install-agent-stack.sh
 
 ## Каталог навыков
 
-Навыки устанавливаются из указанных upstream-репозиториев. Для специализированных наборов выбираются конкретные навыки, а не все плагины сразу.
+Навыки устанавливаются из указанных upstream-репозиториев или встроенных авторских модулей. Для специализированных наборов выбираются конкретные навыки, а не все плагины сразу.
 
 | Область | Источник | Что используется |
 |:---|:---|:---|
@@ -86,8 +86,11 @@ bash install-agent-stack.sh
 | Kotlin | [Kotlin Agent Skills](https://github.com/Kotlin/kotlin-agent-skills) | Справочный набор Kotlin; для Android приоритет у официальных Android Skills. |
 | Python | [Astral Agent Plugins](https://github.com/astral-sh/agent-plugins) | `uv`, `ruff`, `ty`. |
 | Bash | [Wshobson Agents](https://github.com/wshobson/agents) | `bash-defensive-patterns`, `bats-testing-patterns`, `shellcheck-configuration`. |
+| Домашняя и серверная инфраструктура | [Homelab Infrastructure](docs/homelab.md) | Один встроенный `homelab-infrastructure`: Proxmox VE/PBS, VM/LXC/OCI, Linux, Docker/Podman/Quadlet, сеть, данные, обновления, безопасное администрирование и проверка актуальности. |
 | Безопасность | [Trail of Bits Skills](https://github.com/trailofbits/skills) | `sharp-edges`, `agentic-actions-auditor` (ИИ в GitHub Actions), `supply-chain-risk-auditor` (риски зависимостей); `insecure-defaults` — справочный корпус, без запуска Claude-специфичного workflow. |
 | Диаграммы | [Diagram Design](https://github.com/cathrynlavery/diagram-design) | Схемы архитектуры и технической документации; Mermaid — для простых поддерживаемых схем. |
+
+Авторский `homelab-infrastructure` находится в `skills/homelab-infrastructure/` и включён в автономный установщик. [Подключение и проверка актуальности](docs/homelab.md).
 
 ## Инструменты CLI
 

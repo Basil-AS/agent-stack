@@ -30,6 +30,7 @@ jobs:
           python-version: '3.13'
       - name: Bash syntax and self-test
         run: |
+          python scripts/embed-homelab-skill.py --check
           bash -n install-agent-stack.sh
           bash install-agent-stack.sh --self-test
       - name: Git diagnostics and SSH signing probe

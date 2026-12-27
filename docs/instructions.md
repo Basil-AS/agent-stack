@@ -31,3 +31,5 @@
 4. Проверьте в новом сеансе. Попросите агента назвать применимые файлы, одну команду тестов и активную модель, если она доступна в метаданных или интерфейсе. Сравните с фактической конфигурацией. Доступ к инструментам и ключам проверяйте отдельно.
 
 [Codex AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md) · [Claude Code Memory](https://code.claude.com/docs/en/memory) · [Antigravity Rules](https://antigravity.google/docs/rules/).
+
+Для задач эксплуатации серверов, гипервизоров и self-hosted сервисов используйте [homelab-infrastructure](homelab.md). В облачной сессии проверяйте доступ к реальному целевому окружению; не подменяйте его средой агента.
