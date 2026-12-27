@@ -9,6 +9,7 @@
 | Язык и формат ответов во всех чатах | В личный файл агента или персонализацию на сайте | [Короткие личные инструкции](examples/personal-instructions.md) |
 | Сборка, тесты, архитектура и Git конкретного проекта | В корневой `AGENTS.md` или поддерживаемый проектный файл | [Шаблон AGENTS.md](examples/project-instructions.md) |
 | Повторяемая настройка среды и подготовка к публикации | В личный или разрешённый проектный каталог навыков | [Навык my-github-rules](examples/my-github-rules/) |
+| Telegram-боты, Rich Messages, Mini Apps, Widgets и Serverless | Единый навык Agent Stack | [telegram-development](../skills/telegram-development/) · [использование](telegram.md) |
 | Полный набор правил и инструментов Agent Stack | Через установщик для macOS или выборочно в другом окружении | [Канонический AGENTS.md](../AGENTS.md) |
 
 ## Куда положить инструкции

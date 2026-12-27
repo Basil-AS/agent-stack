@@ -84,6 +84,7 @@ bash install-agent-stack.sh
 | Compose | [Compose Skill](https://github.com/Meet-Miyani/compose-skill) | Справочный набор по архитектуре и UI, загружаемый по необходимости. |
 | Compose Performance | [Skydoves](https://github.com/skydoves/compose-performance-skills) | Справочные навыки диагностики стабильности, рекомпозиций и производительности. |
 | Kotlin | [Kotlin Agent Skills](https://github.com/Kotlin/kotlin-agent-skills) | Справочный набор Kotlin; для Android приоритет у официальных Android Skills. |
+| Telegram | [telegram-development](skills/telegram-development/SKILL.md) | Единый собственный навык: Bot API, Rich Messages, Widgets, Mini Apps, Stars, tgcloud, MTProto и проверка актуальности API/SDK. |
 | Python | [Astral Agent Plugins](https://github.com/astral-sh/agent-plugins) | `uv`, `ruff`, `ty`. |
 | Bash | [Wshobson Agents](https://github.com/wshobson/agents) | `bash-defensive-patterns`, `bats-testing-patterns`, `shellcheck-configuration`. |
 | Безопасность | [Trail of Bits Skills](https://github.com/trailofbits/skills) | `sharp-edges`, `agentic-actions-auditor` (ИИ в GitHub Actions), `supply-chain-risk-auditor` (риски зависимостей); `insecure-defaults` — справочный корпус, без запуска Claude-специфичного workflow. |
@@ -160,7 +161,8 @@ agent-stack/
 ├── install-agent-stack.sh
 ├── LICENSE
 ├── .github/workflows/ci.yml
-├── scripts/git-doctor.py
+├── scripts/git-doctor.py · embed-telegram-skill.py
+├── skills/telegram-development/
 ├── tests/
 └── docs/
     ├── macos.md · web.md · environments.md
@@ -168,5 +170,7 @@ agent-stack/
     ├── examples/
     └── assets/
 ```
+
+Собственный `telegram-development` хранится в `skills/telegram-development/`. Установщик содержит сгенерированную копию для автономной установки (CI проверяет совпадение); при правках запустите `python3 scripts/embed-telegram-skill.py`. Другие Telegram-навыки не устанавливаются автоматически; уже имеющиеся пересечения только отмечаются аудитом. Проверка актуальности обращается к официальным справочникам без токенов, не меняет код и не выполняет деплой. См. [инструкции по использованию](docs/telegram.md).
 
 Сами upstream-скиллы не копируются в этот репозиторий: их загружает установщик по указанным источникам. Собственные исходники и правила этого репозитория доступны по [MIT](LICENSE). Каждый upstream-компонент сохраняет свою лицензию.

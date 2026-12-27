@@ -1,0 +1,4 @@
+interface:
+  display_name: "Telegram Development"
+  short_description: "Modern Telegram bots, Mini Apps and Serverless"
+  default_prompt: "Use $telegram-development to implement or review the Telegram feature against the current official API and installed SDK."
