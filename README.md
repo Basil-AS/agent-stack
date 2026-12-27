@@ -1,215 +1,272 @@
 <p align="center">
-  <img src="docs/assets/hero.svg" alt="Agent Stack — единый каталог навыков для AI-агентов" width="100%">
+  <img src="docs/assets/hero.svg" alt="Agent Stack — универсальная инженерная среда для AI-агентов" width="100%">
 </p>
 
 <h1 align="center">Agent Stack</h1>
 <p align="center">
-  Универсальная инженерная среда для AI-агентов: один цикл разработки, выборочные навыки и необходимые инструменты.<br>
-  macOS · Linux · Windows / WSL · SSH · облачные агенты
+  Один набор правил, лучшие специализированные навыки и инструменты по задаче.<br>
+  macOS · Linux · Windows / WSL · SSH · контейнеры · облачные агенты
 </p>
 
 <p align="center">
-  <a href="#быстрый-старт">Установка</a> ·
+  <a href="#установка-через-ai-агента">Промпт для агента</a> ·
+  <a href="#каталог-навыков">Каталог навыков</a> ·
   <a href="#профили">Профили</a> ·
-  <a href="#каталог-навыков">Каталог</a> ·
+  <a href="#ручная-установка">Ручная установка</a> ·
   <a href="#инструменты-cli">CLI</a> ·
-  <a href="#как-это-работает">Архитектура</a> ·
-  <a href="#безопасность-и-обновления">Безопасность</a> ·
-  <a href="docs/instructions.md">Промпты</a>
+  <a href="#документация">Документация</a>
 </p>
+
+## Установка через AI-агента
+
+**Скопируйте промпт целиком в Codex, Antigravity, Claude Code, OpenCode или другого агента.** Он сам определит задачу, проверит окружение, подберёт навыки и подключит только то, что действительно нужно. Для простой работы в терминале может не понадобиться вообще ничего устанавливать.
+
+```text
+Настрой Agent Stack для моей текущей задачи и среды:
+https://github.com/Basil-AS/agent-stack
+
+1. Определи задачу из текущего диалога, проект, ОС, тип агента,
+   доступные права, инструменты, зависимости и существующие навыки.
+   Если задачи ещё нет, подготовь только минимальные общие правила.
+2. Изучи README.md, AGENTS.md и docs/profiles.md из актуального
+   репозитория (или указанной мной ветки). Проверь исходник установщика.
+   Используй доступную GitHub-интеграцию или существующую копию;
+   не клонируй репозиторий повторно без необходимости.
+3. Выбери минимально достаточный набор профилей. Для простой команды
+   используй имеющийся терминал без установки. minimal — только правила;
+   core — полный инженерный цикл; bash, python, telegram, homelab, web,
+   design, android, security, research, docs, github — независимые профили.
+   Не подключай core или другие профили автоматически, если они не нужны.
+4. Если установка нужна, проверь Python 3.11+ и при необходимости Git.
+   Прочитай --list-profiles, --plan для выбранных профилей и --check.
+   Отсутствующие необязательные CLI в отчёте НЕ являются требованиями
+   к установке. Используй уже установленные инструменты и проектные тесты.
+5. Подключи выбранные навыки через install-agent-stack.py с явными
+   --profile NAME (повтори параметр для каждого нужного профиля).
+   Python подходит для Windows, macOS и Linux; Bash-версия эквивалентна.
+   Не используй --profile all, --with-tools, --update, sudo, системный
+   пакетный менеджер или новые MCP по умолчанию. Если конкретный инструмент
+   действительно необходим и отсутствует, объясни зачем и согласуй его
+   установку. Не устанавливай Node.js, браузеры, Docker, ffmpeg или полный
+   набор CI/дизайн-утилит ради простой задачи. Для design отдельно проверь uipro.
+6. Сохрани существующие правила, настройки, навыки, секреты, Git-авторство
+   и подписи. Не заменяй установленный набор профилей без согласования:
+   явный выбор задаёт весь набор, а не добавляет профиль к прежним.
+   Для другого агента или изолированной проектной среды используй
+   --export-dir и поддерживаемый механизм подключения целых папок навыков.
+   Не добавляй личную настройку или кэш в публичный репозиторий проекта.
+7. Проверь результат: --check для фактического набора, при необходимости
+   --self-test, доступность нужных навыков в самом агенте и проектные тесты.
+   Если среда облачная и не допускает установку, используй доступный механизм
+   навыков или предложи конкретный шаг подключения — не имитируй установку.
+8. Продолжай мою задачу с подходящими навыками. Кратко сообщи, что реально
+   подключено, что использовано из существующего окружения, что пропущено
+   как ненужное и какие проверки прошли или остались недоступны.
+```
+
+После промпта можно сразу написать задачу, например: «Исправь Bash-скрипт», «Сделай Telegram Mini App» или «Проверь вложенную виртуализацию Proxmox». Если контекст уже задан, повторять его не нужно.
+
+> **Принцип:** сначала существующая среда, затем нужные навыки, только потом недостающие инструменты. Установка Agent Stack не означает установку всех компонентов.
+
+## Профили
+
+При новой установке без параметров выбирается **`minimal`**: правила, 0 внешних навыков, 0 дополнительных CLI, 0 сетевых загрузок самим установщиком. Каждый профиль независим — `bash` не подтягивает `core`, `web` или `docs`.
+
+| Профиль | Когда нужен | Что подключается |
+|:---|:---|:---|
+| **minimal** | Простая задача, существующая среда | Общие правила |
+| **core** | Полный цикл разработки | Addy Osmani Agent Skills, ECC search-first, Context7 find-docs |
+| **telegram** | Боты, Rich Messages, Mini Apps, Serverless | [Telegram Development](#telegram-development) |
+| **homelab** | Серверы, гипервизоры, контейнеры и сети | [Homelab Infrastructure](#homelab-infrastructure) |
+| **bash** | Shell и автоматизация | Wshobson Agents — Bash |
+| **python** | Python-разработка | Astral Agent Plugins |
+| **web** | Сайты, React, расширения, браузерный QA | Vercel Agent Skills, Agent Browser |
+| **design** | Интерфейсы, UX и дизайн-системы | Taste Skill, UI/UX Pro Max |
+| **android** | Android, Kotlin и Jetpack Compose | Google Android Skills, Kotlin, Compose references |
+| **security** | Углублённый аудит | Trail of Bits |
+| **research** | Исследование технологий | Last30Days, опциональный CLI Context7 |
+| **docs** | Архитектурные схемы и демонстрации | Diagram Design |
+| **github** | CI/CD, GitHub, релизы и проверка поставок | GitHub CLI и анализаторы, без отдельного набора навыков |
+| **all** | Полный каталог | Все профили, только по явному запросу |
+
+Повторный запуск без `--profile` сохраняет текущий выбор. Несколько `--profile` образуют объединение, а не добавляются к манифесту автоматически. Старые установки без списка профилей не мигрируют сами. Для разовой задачи можно использовать изолированный экспорт, не меняя глобальный набор.
+
+## Каталог навыков
+
+### Собственные навыки Agent Stack
+
+Встроены в оба автономных установщика. Не требуют загрузки upstream-репозиториев, Git, Node.js или дополнительных CLI для подключения. Каждый навык содержит тематические справочники и помощник для проверки актуальности.
+
+#### Telegram Development
+
+**`telegram-development`** · профиль `telegram`
+
+[SKILL.md](skills/telegram-development/SKILL.md) · [Руководство](docs/telegram.md) · [Модули и источники](skills/telegram-development/references/)
+
+- Bot API, SDK, webhook/update routing, inline, группы, каналы, Business и управление ботами; MTProto-интеграции.
+- Rich Messages, потоковые черновики, интерактивные HTML Widgets и Mini Apps: native UX, WebApp bridge, проверка `initData`, авторизация, возможности клиентов.
+- Telegram Serverless / tgcloud, хостинг, задачи и cron; Stars, платежи, подписки и возвраты.
+- `tg_api.py`: чтение актуальной официальной документации, обнаружение изменений версий и контрактов, поиск методов и типов, проверка метаданных SDK и верхнеуровневых полей payload. Не отправляет сообщения и не запрашивает токены.
+
+Telegram-специфика в одном навыке; визуальный дизайн, общий web QA, безопасность и CI остаются за соответствующими профилями. Новые функции проверяются на поддержку установленного SDK и целевого клиента, а не считаются доступными автоматически.
+
+#### Homelab Infrastructure
+
+**`homelab-infrastructure`** · профиль `homelab`
+
+[SKILL.md](skills/homelab-infrastructure/SKILL.md) · [Руководство](docs/homelab.md) · [Модули и источники](skills/homelab-infrastructure/references/)
+
+- Proxmox VE/PBS, KVM/QEMU/libvirt, LXC/OCI, VM, вложенная виртуализация, кластер, HA и миграция.
+- Fedora/RHEL, Debian/Ubuntu, systemd; Docker Compose, Podman/Quadlet; выбор минимально достаточного слоя размещения.
+- IPv4/IPv6, DNS, TLS/ACME, reverse proxy, идентификация; ZFS/Btrfs/LVM, резервное копирование, восстановление, мониторинг и IaC.
+- `homelab_check.py`: read-only инвентаризация версий и CLI, сверка официальных docs и доступных стабильных релизов; проверка зависимостей и поддерживаемой архитектуры.
+
+Не создаёт контейнеры, не меняет сеть и не устанавливает серверные агенты автоматически. Реальные операции выполняются через авторизованный CLI/API/SSH или существующий браузерный инструмент с проверкой целевого узла, плана, резервных копий и отката.
+
+### Инженерный цикл и исследования
+
+[Addy Osmani Agent Skills](https://github.com/addyosmani/agent-skills) · `core` — единственный основной workflow. Подключается только отобранный список, не весь upstream-плагин.
+
+| Категория | Навыки |
+|:---|:---|
+| Идеи и требования | `interview-me`, `idea-refine`, `spec-driven-development`, `constraint-driven-development` |
+| Планирование | `planning-and-task-breakdown` |
+| Реализация и тестирование | `incremental-implementation`, `test-driven-development`, `api-and-interface-design` |
+| Контекст и доказательства | `context-engineering`, `source-driven-development`, `doubt-driven-development` |
+| Отладка и качество | `debugging-and-error-recovery`, `code-review-and-quality`, `code-simplification`, `security-and-hardening`, `performance-optimization` |
+| Git, CI и релизы | `git-workflow-and-versioning`, `ci-cd-and-automation`, `deprecation-and-migration`, `shipping-and-launch` |
+| Документация и эксплуатация | `documentation-and-adrs`, `observability-and-instrumentation` |
+
+| Источник | Профиль / навык | Назначение |
+|:---|:---|:---|
+| [Everything Claude Code](https://github.com/affaan-m/ECC) | core · `search-first` | Поиск готовых решений и библиотек |
+| [Context7](https://github.com/upstash/context7) | core · `find-docs` | Версионная документация API; опциональный CLI `ctx7` в research |
+| [Last30Days](https://github.com/mvanhorn/last30days-skill) | research · `last30days` | Актуальные сигналы сообщества, не замена первоисточникам |
+
+[Superpowers](https://github.com/obra/superpowers) — альтернативная инженерная методология, а не дополнительный обязательный слой: планирование, TDD, отладка и ревью уже закрыты Addy. Полный ECC, Compound Engineering и другие перекрывающиеся workflow-паки также не дублируются.
+
+### Веб, дизайн и браузер
+
+| Источник | Профиль / навык | Назначение |
+|:---|:---|:---|
+| [Vercel Agent Skills](https://github.com/vercel-labs/agent-skills) | web · `vercel-react-best-practices`, `vercel-composition-patterns`, `web-design-guidelines` | React, композиция компонентов, веб-аудит; без привязки к Vercel hosting |
+| [Agent Browser](https://github.com/vercel-labs/agent-browser) | web · `agent-browser` | Реальные браузерные проверки и диагностика; единый глобальный драйвер |
+| [Taste Skill](https://github.com/Leonxlnx/taste-skill) | design · `design-taste-frontend` | Визуальное направление сайтов и лендингов |
+| [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | design · `ui-ux-pro-max` | UX приложений, дашбордов, Mini Apps и дизайн-систем |
+
+Один визуальный лидер под задачу. Не включены перекрывающиеся Addy `using-agent-skills`, `frontend-ui-engineering`, `browser-testing-with-devtools`, `accessibility-engineering`, не добавляются отдельные Playwright/DevTools MCP поверх глобального браузерного инструмента. [Impeccable](https://github.com/pbakaus/impeccable) — дополнительный CLI-аудит интерфейсов.
+
+### Языки и мобильная разработка
+
+| Источник | Профиль / навык | Назначение |
+|:---|:---|:---|
+| [Wshobson Agents](https://github.com/wshobson/agents) | bash · `bash-defensive-patterns`, `bats-testing-patterns`, `shellcheck-configuration` | Надёжные Shell-скрипты, тесты и статический анализ |
+| [Astral Agent Plugins](https://github.com/astral-sh/agent-plugins) | python · `uv`, `ruff`, `ty` | Зависимости, линт/форматирование, типизация |
+| [Google Android Skills](https://github.com/android/skills) | android · `android` | Официальный справочный пакет Android, выбор разделов по манифесту |
+| [Kotlin Agent Skills](https://github.com/Kotlin/kotlin-agent-skills), [Compose Skill](https://github.com/Meet-Miyani/compose-skill), [Skydoves](https://github.com/skydoves/compose-performance-skills) | android · `kotlin`, `compose-kit`, `compose-performance` | Справочные пакеты Kotlin/Compose и производительности; не подключаются целиком в общий discovery |
+
+### Безопасность и техническая документация
+
+| Источник | Профиль / навык | Назначение |
+|:---|:---|:---|
+| [Trail of Bits Skills](https://github.com/trailofbits/skills) | security · `sharp-edges`, `agentic-actions-auditor`, `supply-chain-risk-auditor` | Опасные API, агентные CI-workflows, безопасность цепочки поставок |
+| [Trail of Bits Insecure Defaults](https://github.com/trailofbits/skills) | security · `insecure-defaults` | Справочный корпус небезопасных значений/fail-open, без запуска чужого workflow |
+| [Diagram Design](https://github.com/cathrynlavery/diagram-design) | docs · `diagram-design` | Сложные архитектурные схемы; Mermaid для простых редактируемых диаграмм |
+
+## Инструменты CLI
+
+**Это каталог опциональных инструментов, не список обязательных зависимостей.** При отсутствии конкретной утилиты сначала используйте уже доступные средства проекта.
+
+| Профиль | CLI по необходимости |
+|:---|:---|
+| core | `rg`, `jq` |
+| research | `ctx7` |
+| web | `agent-browser` |
+| design | `uipro`, `impeccable` |
+| bash | `shellcheck`, `shfmt`, `bats` |
+| python | `uv`, `ruff`, `ty` |
+| docs | [Wirepulse](https://github.com/Rynia/wirepulse), `vhs`, `ffmpeg`, `gifsicle` |
+| github | `git`, `gh`, `actionlint`, `zizmor`, `syft`, `gh attestation verify` |
+
+`--with-tools` — явное разрешение на provisioning группы CLI выбранных профилей, а не необходимая часть установки навыков. Исключение: `design` требует готовый `uipro` для генерации своего навыка; если он отсутствует, сначала согласуйте установку или отложите профиль. Не запускайте браузерный smoke-тест, пока он не нужен. На macOS поддерживаются Homebrew и изолированный npm, на Linux — изолированный npm при наличии Node.js; системные инструменты Linux/Windows и npm CLI в Windows устанавливаются штатными способами вручную при необходимости.
+
+## Ручная установка
 
 <p align="center">
   <a href="install-agent-stack.py"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/installer.svg"><img src="docs/assets/installer-light.svg" alt="Открыть универсальный Python-установщик" width="46%"></picture></a>
   <a href="AGENTS.md"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/rules.svg"><img src="docs/assets/rules-light.svg" alt="Открыть общие правила агента" width="46%"></picture></a>
 </p>
 
-## Быстрый старт
-
-**Для простой задачи установка вообще не обязательна:** агент использует имеющийся терминал и проектные инструменты. Базовый установщик требует только Python 3.11+. Git и сеть нужны исключительно для выбранных внешних навыков; Node.js, Docker, браузер, Homebrew и MCP по умолчанию не нужны. Агент устанавливается отдельно.
-
-Скачайте [install-agent-stack.py](install-agent-stack.py) как raw-файл или клонируйте репозиторий. Перед выполнением проверьте исходник.
+Скачайте [install-agent-stack.py](install-agent-stack.py) как raw-файл или используйте существующий checkout. Проверьте исходник. Для базовых правил и встроенных навыков нужен только Python 3.11+; Git/сеть — если выбраны внешние навыки. Агент устанавливается отдельно.
 
 ```bash
 python3 install-agent-stack.py --list-profiles
 python3 install-agent-stack.py --profile bash --plan
 python3 install-agent-stack.py --profile bash
+python3 install-agent-stack.py --profile bash --check
 ```
 
-Универсальная точка входа — Python, без зависимости от macOS и конкретного пакетного менеджера. В Windows PowerShell (без WSL и Git Bash):
+На Windows PowerShell используйте `py -3 install-agent-stack.py ...` либо `python install-agent-stack.py ...`. На POSIX-системах доступен также автономный [Bash-вариант](install-agent-stack.sh).
 
-```powershell
-py -3 install-agent-stack.py --check
-py -3 install-agent-stack.py --profile bash
+Примеры независимых профилей:
+
+```bash
+python3 install-agent-stack.py --profile minimal
+python3 install-agent-stack.py --profile telegram --profile python
+python3 install-agent-stack.py --profile homelab --profile bash
+python3 install-agent-stack.py --profile core --profile web
 ```
 
-Если Python установлен без лаунчера `py`, используйте `python install-agent-stack.py`. На macOS, Linux, WSL и других системах с Bash доступен эквивалентный автономный [Bash-вариант](install-agent-stack.sh). Для других ОС и AI-агентов предусмотрен переносимый экспорт: нужны только совместимые Python 3.11+ и Git, а специализированные CLI зависят от платформы.
-
-Если `--check` сообщает об ошибке JSON, он показывает конкретный файл и позицию ошибки; пустые необязательные конфигурации и UTF-8 BOM поддерживаются. Непустой повреждённый файл не переписывается автоматически. [Диагностика](docs/profiles.md#диагностика-конфигурации).
-
-По умолчанию новая установка выбирает **`minimal` — только общие правила, 0 внешних навыков, 0 инструментов и 0 сетевых загрузок**. Выбирайте `core` для полного инженерного цикла и специализированные профили для задачи. Повторный запуск без профилей сохраняет прежний выбор; старые установки без списка профилей не мигрируют автоматически. Явное изменение набора заменяет только управляемые навыки, сохраняя локальные правки и резервные копии.
-
-### Где работаете
-
-| Среда | Как подключить |
-|:---|:---|
-| Codex / Antigravity на macOS, Linux или Windows | Python-установщик; общий каталог навыков и управляемые блоки правил. [Терминальные агенты](docs/macos.md). |
-| Claude Code, OpenCode, Cursor и другие | Экспортируйте выбранные навыки и подключите их по нативным правилам хоста. |
-| Codex Cloud, Antigravity Web, ChatGPT, Gemini, Claude | Используйте профильные папки навыков / экспорт и поддерживаемую настройку проекта или аккаунта. [Веб и персонализация](docs/web.md). |
-| SSH, VM, контейнер, CI | Выполните установку/экспорт в нужном окружении с отдельным доступом к зависимостям. [Окружение проекта](docs/environments.md). |
-| Git, SSH-ключи и подпись | [Git Doctor и диагностика](docs/git-signing.md). |
-
-Для переносимого комплекта без изменения конфигурации агентов:
+Изолированный переносимый комплект (без изменения конфигов агента):
 
 ```bash
 python3 install-agent-stack.py --profile telegram --export-dir ./agent-stack-export
 ```
 
-Экспорт содержит `skills/`, `reference-packs/` (если нужны) и `AGENTS.md`. Подключите эти файлы способом, предусмотренным вашим агентом; справочные папки сохраняйте рядом с экспортированными правилами. Не публикуйте локальный экспорт с его манифестом и резервными копиями. Подробности — [профили и переносимость](docs/profiles.md).
+Подключите `AGENTS.md`, `skills/` и при наличии `reference-packs/` нативным способом конкретного клиента; сохраняйте целые папки и относительные ресурсы. Не публикуйте локальный манифест и резервные копии. [Подробнее](docs/profiles.md).
 
-## Профили
-
-Профили независимы: `bash` не подключает `core`, `web`, `design` или `docs`. Общие правила действуют всегда. Устанавливаются **только явно выбранные навыки**; CLI опциональны и не устанавливаются без отдельного разрешения. `--check` и `--plan` — диагностика, не список обязательных установок.
-
-| Профиль | Когда нужен | Профильные источники |
-|:---|:---|:---|
-| **minimal** | Простая задача, существующая среда | Только общие правила, без загрузок |
-| **core** | Полный инженерный цикл | Addy Osmani Agent Skills, ECC search-first, Context7 find-docs |
-| **web** | Сайты, React, расширения, браузерное тестирование | Vercel Agent Skills, Agent Browser |
-| **design** | Лендинги, приложения, UX и дизайн-системы | Taste Skill, UI/UX Pro Max |
-| **telegram** | Боты, Rich Messages, Mini Apps, Serverless | [telegram-development](docs/telegram.md) |
-| **homelab** | Серверы, Proxmox, Linux, контейнеры, сети | [homelab-infrastructure](docs/homelab.md) |
-| **bash** | Shell, автоматизация, системные скрипты | Wshobson Agents — Bash |
-| **python** | Python-проекты | Astral Agent Plugins |
-| **android** | Android, Kotlin, Jetpack Compose | Google Android Skills, Kotlin, Compose references |
-| **security** | Углублённый аудит | Trail of Bits |
-| **research** | Исследование актуальных технологий | Last30Days, CLI Context7 |
-| **docs** | Диаграммы, технические демонстрации | Diagram Design, Wirepulse/VHS |
-| **github** | CI/CD, GitHub, релизы и attestations | Штатный Git/gh и специализированные анализаторы |
-| **all** | Полный доступный каталог | Все профили; используйте только при необходимости |
-
-Примеры сочетаний:
-
-```bash
-python3 install-agent-stack.py --profile core --profile web --profile design
-python3 install-agent-stack.py --profile telegram --profile python
-python3 install-agent-stack.py --profile homelab --profile bash
-python3 install-agent-stack.py --profile security --profile github
-```
-
-`design` использует генератор UI/UX Pro Max (`uipro`): поставьте его заранее либо разрешите установку через `--with-tools` на поддерживаемой платформе. Остальные навыки можно синхронизировать без автоматической установки дополнительных CLI. На Windows системные и npm-инструменты готовятся штатным способом вручную; на Linux системные пакеты тоже устанавливаются пользователем. На macOS с `--with-tools` применяются Homebrew и изолированный npm, на Linux — изолированный npm при наличии Node.js.
-
-## Каталог навыков
-
-### 1. Инженерный цикл · core
-
-[Addy Osmani Agent Skills](https://github.com/addyosmani/agent-skills) — единственный основной workflow, с явным списком навыков, а не весь upstream-плагин. Используйте по стадии задачи.
-
-| Категория | Навыки |
+| Команда | Действие |
 |:---|:---|
-| Требования и идеи | `interview-me`, `idea-refine`, `spec-driven-development`, `constraint-driven-development` |
-| Планирование | `planning-and-task-breakdown` |
-| Реализация и тесты | `incremental-implementation`, `test-driven-development`, `api-and-interface-design` |
-| Контекст и фактчекинг | `context-engineering`, `source-driven-development`, `doubt-driven-development` |
-| Диагностика, ревью, качество | `debugging-and-error-recovery`, `code-review-and-quality`, `code-simplification`, `security-and-hardening`, `performance-optimization` |
-| Git, CI, релизы | `git-workflow-and-versioning`, `ci-cd-and-automation`, `deprecation-and-migration`, `shipping-and-launch` |
-| Документация и эксплуатация | `documentation-and-adrs`, `observability-and-instrumentation` |
-
-**Почему не Superpowers одновременно:** [Superpowers](https://github.com/obra/superpowers) — сильная самостоятельная инженерная методология, но её brainstorming, планирование, TDD, debugging, review и verification пересекаются с выбранным ядром. Добавление второго полного workflow увеличивает контекст и риск конкурирующих инструкций. Здесь его функции уже обеспечены Addy; не устанавливаем также полный ECC, Compound Engineering и прочие мета-оркестраторы.
-
-### 2. Исследование и актуальные API
-
-| Источник | Отобрано | Роль |
-|:---|:---|:---|
-| [Everything Claude Code](https://github.com/affaan-m/ECC) · core | `search-first` | Найти готовые библиотеки и решения перед собственной реализацией. |
-| [Context7](https://github.com/upstash/context7) · core/research | `find-docs`; CLI `ctx7` по выбору | Версионные документы и API; не заменяет проверку первоисточника. |
-| [Last30Days](https://github.com/mvanhorn/last30days-skill) · research | `last30days` | Свежие сигналы сообщества; не источник контрактов API. |
-
-### 3. Веб, интерфейсы и браузер
-
-| Источник | Профиль / навык | Чёткая роль |
-|:---|:---|:---|
-| [Vercel Agent Skills](https://github.com/vercel-labs/agent-skills) | web · `vercel-react-best-practices`, `vercel-composition-patterns`, `web-design-guidelines` | React, композиция компонентов, веб-стандарты и аудит. Без привязки к Vercel-деплою. |
-| [Agent Browser](https://github.com/vercel-labs/agent-browser) | web · `agent-browser` | Реальное браузерное тестирование и диагностика; один управляемый драйвер. |
-| [Taste Skill](https://github.com/Leonxlnx/taste-skill) | design · `design-taste-frontend` | Визуальный лидер для сайтов и лендингов. |
-| [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | design · только `ui-ux-pro-max` | Визуальный лидер для приложений, дашбордов, Mini Apps и дизайн-систем. |
-| [Impeccable](https://github.com/pbakaus/impeccable) | design · CLI | Дополнительная статическая проверка UI, не конкурирующий дизайн-скилл. |
-
-Не включаются Addy `using-agent-skills`, `frontend-ui-engineering`, `browser-testing-with-devtools`, `accessibility-engineering`: маршрутизация, UI, браузер и веб-аудит уже имеют владельцев. Выбирайте одного визуального лидера; для не-визуальных задач дизайн-профиль не нужен. Не добавляются отдельные Playwright/DevTools MCP поверх существующего драйвера.
-
-### 4. Платформы и языки
-
-| Источник | Профиль / выбранные навыки | Роль |
-|:---|:---|:---|
-| [Telegram Development](skills/telegram-development/SKILL.md) | telegram · `telegram-development` | Bot API, Rich Messages, Mini Apps, Widgets, Stars, tgcloud, SDK и проверка актуальности. |
-| [Homelab Infrastructure](skills/homelab-infrastructure/SKILL.md) | homelab · `homelab-infrastructure` | Proxmox, KVM, LXC/OCI, Fedora/Linux, Docker/Podman/Quadlet, вложенная архитектура, сети, резервирование и проверка актуальности. |
-| [Wshobson Agents](https://github.com/wshobson/agents) | bash · `bash-defensive-patterns`, `bats-testing-patterns`, `shellcheck-configuration` | Bash, тесты сценариев, статический анализ. |
-| [Astral Agent Plugins](https://github.com/astral-sh/agent-plugins) | python · `uv`, `ruff`, `ty` | Зависимости, линт/форматирование, типизация Python. |
-| [Google Android Skills](https://github.com/android/skills) | android · `android` — официальный справочный пакет | Android API и инструменты; выбираются только нужные разделы из манифеста. |
-| [Kotlin Agent Skills](https://github.com/Kotlin/kotlin-agent-skills), [Compose Skill](https://github.com/Meet-Miyani/compose-skill), [Skydoves](https://github.com/skydoves/compose-performance-skills) | android · `kotlin`, `compose-kit`, `compose-performance` — справочные пакеты | Kotlin, Compose и измерение производительности. Официальное Android-руководство имеет приоритет; не загружаются целиком в общий discovery. |
-
-### 5. Безопасность, инфраструктура и документация
-
-| Источник | Профиль / навык | Роль |
-|:---|:---|:---|
-| [Trail of Bits Skills](https://github.com/trailofbits/skills) | security · `sharp-edges`, `agentic-actions-auditor`, `supply-chain-risk-auditor` | Целевые проверки опасных API, агентных CI-workflows и поставок. Не заменяют общее ревью. |
-| [Trail of Bits Insecure Defaults](https://github.com/trailofbits/skills) | security · справочный корпус `insecure-defaults` | Аудит небезопасных значений и fail-open; без запуска Claude-специфичного workflow. |
-| [Diagram Design](https://github.com/cathrynlavery/diagram-design) | docs · `diagram-design` | Сложные схемы архитектуры; Mermaid для простых поддерживаемых схем. |
-| [Wirepulse](https://github.com/Rynia/wirepulse) | docs · CLI | Анимации SVG с проверкой исходников, только если они нужны. |
-
-## Инструменты CLI
-
-| Задача / профиль | Инструменты |
-|:---|:---|
-| core · поиск и данные | `rg`, `jq` |
-| research · справочники | `ctx7` |
-| web · реальные UI-проверки | `agent-browser` |
-| design · UX и статический аудит | `uipro`, `impeccable` |
-| bash · скрипты | `shellcheck`, `shfmt`, `bats` |
-| python · разработка | `uv`, `ruff`, `ty` |
-| docs · схемы и демонстрации | `wirepulse`, `vhs`, `ffmpeg`, `gifsicle` |
-| github · доставка и безопасность CI | `git`, `gh`, `actionlint`, `zizmor`, `syft`, `gh attestation verify` |
-
-Установщик не заменяет проектные менеджеры зависимостей, SDK, рантаймы или проверенные тестовые инструменты. `--plan` показывает выбранные навыки и отдельно **необязательные** CLI, `--check` — локальное состояние. Не устанавливайте отсутствующую утилиту, пока она реально не нужна для текущей задачи. `--with-tools` не требуется для использования уже установленных инструментов.
+| `--list-profiles` | Каталог без изменений |
+| `--profile NAME --plan` | Выбранные навыки и отдельно необязательные CLI, без записей и загрузок |
+| `--check` | Read-only аудит, не установка недостающих утилит |
+| `--self-test` | Локальные проверки установщика без сети |
+| `--update` | Явное обновление выбранных навыков |
+| `--with-tools` | Явное разрешение на установку CLI выбранной группы |
+| `--adopt-existing` | Замена конфликтующего одноимённого навыка с резервной копией |
 
 ## Как это работает
 
 ```mermaid
 flowchart TD
-    U["Задача пользователя"] --> H["Нативный AI-агент"]
-    H --> R["AGENTS.md · единый инженерный цикл"]
-    R --> P["Выбранные профили"]
-    P --> S["Нужные навыки и справочники"]
-    P --> T["Только нужные инструменты"]
-    S --> B["Реализация и проверки"]
-    T --> B
-    B -->|Есть дефекты| B
-    B --> D["Проверенный результат"]
-    D -->|Если разрешено| F["GitHub · CI/CD · релиз"]
+    U["Задача пользователя"] --> A["AI-агент · AGENTS.md"]
+    A --> Q{"Хватает текущих инструментов?"}
+    Q -->|Да| V["Выполнение и проверка"]
+    Q -->|Нет| P["Только нужные профили"]
+    P --> S["Навыки и справочники"]
+    S --> T["Недостающий CLI — только при необходимости и с разрешением"]
+    T --> V
+    V --> R["Проверенный результат"]
 ```
 
-- Общие навыки: `~/.agents/skills/` (для Codex/Antigravity); у других хостов нативный путь может отличаться.
-- Общие правила: управляемые блоки в `~/.codex/AGENTS.md` и `~/.gemini/AGENTS.md` (учитывается Codex override).
-- Справочные пакеты и изолированный кэш инструментов: `~/.local/share/universal-agent-stack/`. При экспорте — в выбранной папке, без изменения конфигурации хоста.
-- Навыки активирует агент по задаче; установка профилей не означает загрузку всего текста в контекст или автоматический запуск всех CLI.
+Codex и Antigravity используют общий каталог `~/.agents/skills/`; управляемые блоки правил — в `~/.codex/AGENTS.md` и `~/.gemini/AGENTS.md` (с учётом Codex override). Справочники и изолированный кэш размещаются в `~/.local/share/universal-agent-stack/`. Для других клиентов поддерживаются нативное подключение или экспорт; облачные интерфейсы зависят от их возможностей.
 
-Один источник реализации — `install-agent-stack.py`. Автономный Shell-вариант и встроенные собственные навыки генерируются из канонических файлов; CI проверяет совпадение. Подробности: [профили](docs/profiles.md), [правила](AGENTS.md).
+Установщик сохраняет существующие настройки; при явной смене профилей удаляются только неизменённые управляемые навыки с резервной копией, локально изменённые и неуправляемые остаются. Кэш CLI автоматически не удаляется. Пустые необязательные JSON и UTF-8 BOM поддерживаются, повреждённый непустой файл не переписывается. Git-ревизии выбираются с выдержкой не менее семи дней по умолчанию; SHA и версии npm сохраняются в манифесте. Выдержка не является проверкой подписи или гарантией безопасности.
 
-## Безопасность и обновления
+Единый источник реализации — `install-agent-stack.py`; автономный Bash и встроенные навыки генерируются из канонических файлов. CI проверяет синхронизацию, тестовые сценарии на Linux, macOS и Windows, линт оболочки/CI. Полный запуск всех upstream-загрузок и на всех физических машинах не гарантируется.
 
-| Команда | Действие |
+## Документация
+
+| Раздел | Что внутри |
 |:---|:---|
-| `--list-profiles` | Каталог без изменений. |
-| `--profile NAME --plan` | План выбранного набора без загрузок и записи. |
-| `--check` | Только аудит; отсутствующие необязательные CLI не требуют действий. |
-| `--self-test` | Локальные проверки установщика без сети. |
-| `--update` | Явное обновление выбранных навыков по манифесту. |
-| `--with-tools` | Явное разрешение на provisioning всех CLI выбранных профилей; не нужно для обычной установки навыков. |
-| `--adopt-existing` | Разрешить заменить конфликтующий одноимённый управляемый навык с резервной копией. |
+| [Профили и переносимость](docs/profiles.md) | Установка, экспорт, диагностика конфигов, обновление |
+| [Общие правила](AGENTS.md) | Единая инженерная методология, безопасность, авторизация и приватность |
+| [Настройка агентов](docs/instructions.md) | Личные и проектные инструкции, разные клиенты |
+| [Терминальные агенты](docs/macos.md) | macOS, Linux, Windows/WSL |
+| [Облачные и веб-агенты](docs/web.md) | Codex Cloud, Antigravity, другие хосты |
+| [Среды проекта](docs/environments.md) | SSH, VM, контейнеры, CI |
+| [Git Doctor](docs/git-signing.md) | Git, SSH, подпись и проверка доступа |
+| [Telegram Development](docs/telegram.md) | Bot API, Rich Messages, Mini Apps, Serverless |
+| [Homelab Infrastructure](docs/homelab.md) | Гипервизоры, Linux, контейнеры, сети и восстановление |
 
-По умолчанию Git-ревизии выбираются с выдержкой не менее семи дней; SHA и версии npm-инструментов сохраняются в локальном манифесте. Выдержка не равна проверке подписи или отсутствию уязвимостей. При явном переключении профилей удаляются только неизменённые управляемые навыки с резервной копией; локально изменённые и неуправляемые файлы сохраняются. Ранее установленные CLI остаются кэшем, не запускаются неявно.
-
-Установщик не изменяет Git-авторство, подпись, доступ и секреты. Политика приватности и разрешений — [AGENTS.md](AGENTS.md); диагностика — [Git Doctor](docs/git-signing.md). Не подтверждены все реальные upstream-загрузки и полный запуск на физических машинах каждой ОС; CI проверяет переносимую логику и тестовые сценарии.
-
----
-
-**Лицензия:** собственные правила, код и навыки — [MIT](LICENSE). Upstream-компоненты загружаются из своих репозиториев и сохраняют лицензии. Проекты, указанные как архитектурные источники, не устанавливаются автоматически целиком.
+**Лицензия:** собственные правила, код и навыки — [MIT](LICENSE). Upstream-компоненты сохраняют свои лицензии; указанные проекты не устанавливаются автоматически целиком.
