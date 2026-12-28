@@ -1,0 +1,7 @@
+# Canonical source files and generated installers use LF on every OS.
+*.py text eol=lf
+*.sh text eol=lf
+*.md text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.svg text eol=lf

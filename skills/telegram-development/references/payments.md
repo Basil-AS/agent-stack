@@ -1,0 +1,8 @@
+# Payments, monetization and business effects
+
+Primary: [Payments](https://core.telegram.org/bots/payments), [Telegram Stars](https://core.telegram.org/bots/payments-stars), [Bot API](https://core.telegram.org/bots/api).
+
+- Determine digital versus physical products/services and current Telegram requirements before choosing Stars or allowed provider. Verify currency/provider semantics and platform rules, recurring support, invoice fields and availability in intended chat/client. Never treat TON wallet UI as proof of payment.
+- Server owns product, entitlement, price, currency, invoice payload, user/tenant and uniqueness. Validate pre-checkout promptly against authoritative DB, charge reference and intended actor. Only a documented successful_payment or equivalent confirmed authoritative event grants entitlement; transaction ledger unique key prevents duplicates/replay. Avoid logging tokens or payment data. Keep refund, expiry, cancellation, retry and subscription changes consistent with ledger; verify current API for Stars balance, transactions, refunds, subscription, paid media, gifts and premium.
+- Use explicit user confirmation before actual charge/refund/transfer/spend or paid broadcast; show cost and consequence. Do not attempt to bypass platform fees, account limits or consent. Separate data reconciliation from mutation and use test environments/test fixtures where supported.
+- Test invalid invoice, repeated updates, failed/cancelled checkout, concurrent purchase, stale price, refund duplicate, subscription renewal/cancellation and access revocation; mock transport locally, authorized test payment separately. No production payment merely to demonstrate a feature.

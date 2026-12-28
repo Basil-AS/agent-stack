@@ -1,0 +1,10 @@
+# Telegram HTML Widgets
+
+Primary: [Telegram Widgets](https://core.telegram.org/bots/widgets), [Bot API](https://core.telegram.org/bots/api), [changelog](https://core.telegram.org/bots/api-changelog).
+
+Use for compact interactive native chat cards, not general hosted web pages. Confirm current production/test scope: the reviewed 10.4/10.5 release enables private bot chats in production, other chat/inline/forward modes are limited; verify before relying on sharing. Built-in widgets and Mini Apps are independent runtimes.
+
+- A widget is a self-contained HTML/CSS/JS document with sandboxed execution and no direct network. Verify official uncompressed/compressed size limits and compression algorithm; don't substitute a guessed gzip/check. Use documented TelegramWidget bridge and platform theme. Avoid remote imports, fonts, trackers, unsafe dynamic HTML, eval, hidden navigation, and exposing user data in shared state.
+- Code is immutable after sending; chat-specific state and public/shared state are separate. Bot validates every widget request, correlates actor/widget/message, checks ownership and permissions, applies atomic transitions; render received data with textContent or safe binding. Never trust a wallet, identity, quantity, role, or price from JavaScript; verify wallet signature/transaction semantics independently if relevant.
+- Verify sendWidget/sendSharedWidget, WidgetQuery/SharedWidgetQuery, answerWidgetQuery, editMessageWidgetData/editSharedWidgetData and relevant input types from current contract. Verify forwarding/protection, capabilities and copy constraints. Add meaningful fallback caption/text for unsupported clients; recover from stale state and duplicate queries. Restrict size and concurrency of inputs.
+- For production test real client light/dark, scaling, keyboard/accessibility, sandbox behavior, fallback, private/shared scope, repeated taps, stale payloads, network-independent redraw, error/timeout. A browser mock can test local layout/state but not Telegram bridge/size enforcement, client sandbox or server authentication.
