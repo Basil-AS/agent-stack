@@ -7,7 +7,7 @@
 4. Authorized test bot and target Telegram clients: real chat types, Rich Messages, Widgets, Mini App native bridge, payments in test environment, permission/fallback and mobile/desktop theme; capture sanitized evidence. Test server is not production.
 5. Authorized live deploy: verify target, exact deployed revision/config, healthy flow, migration and logs; report untested clients/features and operational risk.
 
-Never report a stronger evidence tier than performed. The bundled helper is a docs/metadata checker, not a transport simulator, security scanner or proof of end-to-end conformance.
+Never report a stronger evidence tier than performed. The bundled helper checks docs/metadata, selected payload semantics and widget budgets/profile heuristics; it is not a full schema validator, transport simulator, sanitizer, security scanner or proof of end-to-end conformance. Offline results never establish API freshness.
 
 ## Security checklist
 - Bot token, webhook secret, Mini App raw initData, tgcloud CLI token, user sessions, wallet/payment data and personal records never in client bundles, logs, URLs in evidence or commits. Store with verified platform secret mechanism and scope; redact API errors and rotate compromised keys through authorized process.

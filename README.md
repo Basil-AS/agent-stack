@@ -104,9 +104,9 @@ https://github.com/Basil-AS/agent-stack
 [SKILL.md](skills/telegram-development/SKILL.md) · [Руководство](docs/telegram.md) · [Модули и источники](skills/telegram-development/references/)
 
 - Bot API, SDK, webhook/update routing, inline, группы, каналы, Business и управление ботами; MTProto-интеграции.
-- Rich Messages, потоковые черновики, интерактивные HTML Widgets и Mini Apps: native UX, WebApp bridge, проверка `initData`, авторизация, возможности клиентов.
+- Rich Messages, нативный отклик `sendChatAction`, `sendMessageDraft` / `sendRichMessageDraft` с остановкой генерации, ephemeral replies, интерактивные HTML Widgets и Mini Apps: native UX, WebApp bridge, проверка `initData`, авторизация, возможности клиентов.
 - Telegram Serverless / tgcloud, хостинг, задачи и cron; Stars, платежи, подписки и возвраты.
-- `tg_api.py`: чтение актуальной официальной документации, обнаружение изменений версий и контрактов, поиск методов и типов, проверка метаданных SDK и верхнеуровневых полей payload. Не отправляет сообщения и не запрашивает токены.
+- `tg_api.py`: чтение актуальной официальной документации, обнаружение изменений версий и контрактов, поиск методов и типов, проверка метаданных SDK, полей и отдельных семантических ограничений payload (включая офлайн-режим), UTF-8/zlib-бюджета Widgets и эвристик профиля. Не отправляет сообщения и не запрашивает токены.
 
 Telegram-специфика в одном навыке; визуальный дизайн, общий web QA, безопасность и CI остаются за соответствующими профилями. Новые функции проверяются на поддержку установленного SDK и целевого клиента, а не считаются доступными автоматически.
 

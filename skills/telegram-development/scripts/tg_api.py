@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import hashlib
+from html.parser import HTMLParser
 import importlib.metadata
 import json
 from pathlib import Path
@@ -13,6 +14,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 
 HOST = "core.telegram.org"
 BASE = "https://" + HOST
@@ -28,6 +30,8 @@ DOCS = {
     "serverless": "/bots/serverless.md",
     "features": "/bots/features.md",
     "faq": "/bots/faq.md",
+    "formatting": "/bots/api/formatting.md",
+    "payments": "/bots/payments.md",
     "stars": "/bots/payments-stars.md",
     "login": "/bots/telegram-login.md",
 }
@@ -210,7 +214,7 @@ def read_json(path: Path):
     try:
         return json.loads(raw, object_pairs_hook=unique_object,
                           parse_constant=reject_constant)
-    except (ValueError, UnicodeError):
+    except (ValueError, UnicodeError, RecursionError):
         raise CheckError("Invalid local JSON") from None
 
 
@@ -224,6 +228,319 @@ def validate_payload(body: str, kind: str, payload: dict) -> dict:
     return {"unknown_field_count": len(unknown), "missing_required_fields": sorted(missing),
             "known_field_count": len(allowed), "valid_top_level": not unknown and not missing,
             "scope": "top-level table only; nested schemas, conditional requirements, types and runtime not validated"}
+
+
+# Deliberately limited, reviewed semantic checks, not a second Bot API schema.
+CHAT_ACTIONS = frozenset({
+    "typing", "upload_photo", "record_video", "upload_video", "record_voice",
+    "upload_voice", "upload_document", "choose_sticker", "find_location",
+    "record_video_note", "upload_video_note",
+})
+DRAFTS = {"sendmessagedraft", "sendrichmessagedraft"}
+RICH_FINALS = {"sendrichmessage", "editmessagetext", "editephemeralmessagetext",
+               "inputrichmessagecontent"}
+EPHEMERAL_SENDS = {
+    "sendmessage", "sendrichmessage", "sendanimation", "sendaudio", "sendcontact",
+    "senddocument", "sendlivephoto", "sendlocation", "sendphoto", "sendsticker",
+    "sendvenue", "sendvideo", "sendvideonote", "sendvoice",
+}
+SEMANTIC_METHODS = DRAFTS | (RICH_FINALS - {"inputrichmessagecontent"}) | EPHEMERAL_SENDS | {
+    "sendchataction", "sendwidget", "sendsharedwidget", "editmessagewidgetdata",
+    "editsharedwidgetdata", "answerwidgetquery",
+}
+SEMANTIC_TYPES = {"inputrichmessage", "inputrichmessagecontent",
+                  "ephemeralmessageparameters", "inputwidgetmessagecontent"}
+
+
+def positive_int(value):
+    return type(value) is int and value > 0
+
+
+def nonempty_string(value):
+    return isinstance(value, str) and bool(value)
+
+
+def text_bytes(value):
+    if not isinstance(value, str) or "\x00" in value:
+        return None
+    try:
+        return value.encode("utf-8")
+    except UnicodeError:
+        return None
+
+
+def widget_budget(html, chat_data="", public_data=""):
+    """Measure exact UTF-8 bytes and zlib level 9 without executing HTML."""
+    errors = set()
+    sizes = {}
+    raw = text_bytes(html)
+    if raw is None:
+        errors.add("widget_html_invalid_utf8_or_nul")
+    else:
+        sizes["html_bytes"] = len(raw)
+        sizes["compressed_bytes"] = len(zlib.compress(raw, 9))
+        if not 1 <= len(raw) <= 32768:
+            errors.add("widget_html_size")
+        if sizes["compressed_bytes"] > 4096:
+            errors.add("widget_compressed_size")
+    for field, value in (("chat_data", chat_data), ("public_data", public_data)):
+        raw = text_bytes(value)
+        if raw is None:
+            errors.add("widget_" + field + "_invalid_utf8_or_nul")
+        else:
+            sizes[field + "_bytes"] = len(raw)
+            if len(raw) > 1024:
+                errors.add("widget_" + field + "_size")
+    return sizes, errors
+
+
+class WidgetProfile(HTMLParser):
+    """Conservative static profile-1 lint; not a parser for CSS/JS or sanitizer."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.findings = set()
+        self.context = None
+
+    def css(self, value):
+        value = re.sub(r"/\*.*?\*/", "", value, flags=re.S)
+        checks = {
+            "css_height_units": r"(?<![a-z])(?:\d*\.)?\d+\s*(?:[dls]?vh|[dls]?vb)\b",
+            "css_scroll": r"\boverflow(?:-[xy])?\s*:\s*(?:auto|scroll)\b",
+            "css_sticky": r"\bposition\s*:\s*sticky\b",
+            "css_external_or_unsupported_rule": r"@(?:font-face|import|container|layer|property)\b",
+        }
+        for code, pattern in checks.items():
+            if re.search(pattern, value, re.I):
+                self.findings.add(code)
+        for match in re.finditer(r"url\(\s*['\"]?([^)'\"]+)", value, re.I):
+            if not match.group(1).strip().lower().startswith(("data:image/", "#")):
+                self.findings.add("css_external_resource")
+
+    def js(self, value):
+        if re.search(r"\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|RTCPeerConnection|sendBeacon|importScripts|Worker|BroadcastChannel)\s*\(", value):
+            self.findings.add("js_network_api")
+        if re.search(r"\b(?:alert|confirm|prompt|print)\s*\(|\bnavigator\s*\.\s*clipboard\b", value):
+            self.findings.add("js_unsupported_dialog_or_clipboard")
+        if re.search(r"\bTelegramWidget\s*\.\s*sendMessage\b", value):
+            self.findings.add("js_unsupported_bridge")
+
+    def handle_starttag(self, tag, attrs):
+        if tag in {"script", "style"}:
+            self.context = tag
+        if tag in {"iframe", "object", "embed", "input", "textarea", "select", "form"}:
+            self.findings.add("unsupported_element")
+        for key, value in attrs:
+            if value is None:
+                continue
+            if key == "style":
+                self.css(value)
+            elif key.startswith("on"):
+                self.js(value)
+            elif key in {"src", "srcset", "poster", "href"}:
+                url = value.strip().lower()
+                # Clickable HTTPS anchors are native link interactions, not resource loads.
+                if tag == "a" and key == "href":
+                    if not url.startswith(("https://", "#")):
+                        self.findings.add("unsupported_link")
+                elif tag == "script" or not url.startswith(("data:image/", "#")):
+                    self.findings.add("external_resource")
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        self.handle_endtag(tag)
+
+    def handle_endtag(self, tag):
+        if tag == self.context:
+            self.context = None
+
+    def handle_data(self, data):
+        if self.context == "script":
+            self.js(data)
+        elif self.context == "style":
+            self.css(data)
+
+
+def widget_check(html, chat_data="", public_data="", strict=False):
+    sizes, errors = widget_budget(html, chat_data, public_data)
+    profile = WidgetProfile()
+    if isinstance(html, str) and len(html) <= 32768:
+        try:
+            profile.feed(html)
+            profile.close()
+        except (ValueError, AssertionError, RecursionError):
+            profile.findings.add("profile_parse_incomplete")
+    return {**sizes, "errors": sorted(errors), "profile_findings": sorted(profile.findings),
+            "valid": not errors and (not strict or not profile.findings),
+            "scope": "UTF-8/zlib level 9 budget and heuristic profile-1 lint; not a sanitizer or client runtime"}
+
+
+def walk_objects(value):
+    # Iterative traversal avoids recursion in nested local payloads.
+    stack = [value]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, dict):
+            yield item
+            stack.extend(item.values())
+        elif isinstance(item, list):
+            stack.extend(item)
+
+
+def rich_errors(value, *, final=False, draft=False):
+    errors = set()
+    if not isinstance(value, dict):
+        return {"rich_message_object"}
+    representations = set(value) & {"html", "markdown", "blocks"}
+    if len(representations) != 1:
+        errors.add("rich_exactly_one_representation")
+    for field in ("html", "markdown"):
+        if field in value:
+            raw = value[field]
+            if not isinstance(raw, str):
+                errors.add("rich_markup_string")
+            elif final and re.search(r"<\s*/?\s*tg-thinking\b", raw, re.I):
+                errors.add("rich_thinking_draft_only")
+    if "blocks" in value:
+        blocks = value["blocks"]
+        if not isinstance(blocks, list) or not all(isinstance(b, dict) for b in blocks):
+            errors.add("rich_blocks_array")
+        elif len(blocks) > 500:
+            errors.add("rich_block_limit")
+    for item in walk_objects(value):
+        if final and item.get("type") == "thinking":
+            errors.add("rich_thinking_draft_only")
+        if item.get("type") == "table" and isinstance(item.get("cells"), list):
+            if any(isinstance(row, list) and len(row) > 20 for row in item["cells"]):
+                errors.add("rich_table_column_limit")
+        if draft:
+            # Explicit InputMedia uploads/URL uploads, not normal hyperlinks or rich markup URLs.
+            for field in ("media", "thumbnail", "cover"):
+                media = item.get(field)
+                if isinstance(media, str) and media.lower().startswith(("attach://", "http://", "https://")):
+                    errors.add("rich_draft_explicit_media_upload")
+    if "media" in value:
+        media = value["media"]
+        if not isinstance(media, list):
+            errors.add("rich_media_array")
+        elif len(media) > 50:
+            errors.add("rich_media_limit")
+    for field in ("is_rtl", "skip_entity_detection"):
+        if field in value and type(value[field]) is not bool:
+            errors.add("rich_boolean_field")
+    return errors
+
+
+def ephemeral_errors(value):
+    if not isinstance(value, dict):
+        return {"ephemeral_parameters_object"}
+    errors = set()
+    if "receiver_user_id" in value and not positive_int(value["receiver_user_id"]):
+        errors.add("ephemeral_receiver_user_id")
+    if "callback_query_id" in value and not nonempty_string(value["callback_query_id"]):
+        errors.add("ephemeral_callback_query_id")
+    if not ("receiver_user_id" in value or "callback_query_id" in value):
+        errors.add("ephemeral_receiver_or_callback_required")
+    if "replace_callback_query_message" in value:
+        if type(value["replace_callback_query_message"]) is not bool:
+            errors.add("ephemeral_replace_boolean")
+        elif value["replace_callback_query_message"] and not nonempty_string(value.get("callback_query_id")):
+            errors.add("ephemeral_replace_requires_callback")
+    return errors
+
+
+def semantic_checks(kind, name, payload, chat_type=None):
+    if not isinstance(payload, dict):
+        raise CheckError("Payload must be a JSON object")
+    name = name.lower()
+    supported = name in (SEMANTIC_METHODS if kind == "method" else SEMANTIC_TYPES)
+    errors = set()
+    if not supported:
+        return {"semantic_supported": False, "semantic_errors": [], "valid_semantics": None}
+    if name in DRAFTS:
+        if not positive_int(payload.get("chat_id")) or chat_type not in (None, "private"):
+            errors.add("draft_private_chat_id")
+        if type(payload.get("draft_id")) is not int or payload["draft_id"] == 0:
+            errors.add("draft_nonzero_id")
+        for field in ("can_stop", "keep_on_stop"):
+            if field in payload and type(payload[field]) is not bool:
+                errors.add("draft_stop_boolean")
+        if "business_connection_id" in payload:
+            errors.add("draft_no_business_connection")
+        if name == "sendmessagedraft" and "text" in payload:
+            value = payload["text"]
+            if not isinstance(value, str) or ("parse_mode" not in payload and len(value) > 4096):
+                errors.add("draft_text_type_or_length")
+        if "parse_mode" in payload and "entities" in payload:
+            errors.add("draft_parse_mode_or_entities")
+    if name == "sendchataction":
+        chat = payload.get("chat_id")
+        if not ((type(chat) is int and chat != 0) or
+                (isinstance(chat, str) and re.fullmatch(r"@[A-Za-z0-9_]+", chat))):
+            errors.add("action_chat_id")
+        if chat_type in {"channel", "channel_direct_messages"} or "direct_messages_topic_id" in payload:
+            errors.add("action_chat_type_unsupported")
+        action = payload.get("action")
+        if not isinstance(action, str) or action not in CHAT_ACTIONS:
+            errors.add("action_unknown")
+        if "business_connection_id" in payload and not nonempty_string(payload["business_connection_id"]):
+            errors.add("action_business_connection_id")
+    if name in DRAFTS | {"sendchataction"} and "message_thread_id" in payload:
+        if not positive_int(payload["message_thread_id"]) or chat_type == "group":
+            errors.add("message_thread_id")
+    if name in {"editmessagetext", "editephemeralmessagetext"}:
+        if name == "editmessagetext" and not nonempty_string(payload.get("inline_message_id")):
+            if "chat_id" not in payload or not positive_int(payload.get("message_id")):
+                errors.add("edit_message_target_required")
+    if name == "inputrichmessage":
+        errors |= rich_errors(payload)
+    if name in RICH_FINALS | {"sendrichmessagedraft"}:
+        if "rich_message" in payload or name in {"sendrichmessage", "sendrichmessagedraft", "inputrichmessagecontent"}:
+            errors |= rich_errors(payload.get("rich_message"), final=name in RICH_FINALS,
+                                  draft=name == "sendrichmessagedraft")
+            if set(payload) & {"parse_mode", "entities", "text"}:
+                errors.add("rich_regular_format_conflict")
+        elif name in {"editmessagetext", "editephemeralmessagetext"} and not nonempty_string(payload.get("text")):
+            errors.add("edit_text_or_rich_required")
+    if name == "ephemeralmessageparameters":
+        errors |= ephemeral_errors(payload)
+    if name in EPHEMERAL_SENDS:
+        ephemeral = payload.get("ephemeral_message_parameters")
+        if "ephemeral_message_parameters" in payload:
+            errors |= ephemeral_errors(ephemeral)
+        callback_only = (isinstance(ephemeral, dict) and
+                         nonempty_string(ephemeral.get("callback_query_id")) and
+                         "receiver_user_id" not in ephemeral)
+        if not callback_only and "chat_id" not in payload:
+            errors.add("send_chat_id_required")
+        if callback_only and chat_type == "channel_direct_messages":
+            errors.add("ephemeral_callback_chat_unsupported")
+        if name == "sendmessage" and not nonempty_string(payload.get("text")):
+            errors.add("send_text_required")
+    if name == "sendwidget" and "chat_id" not in payload:
+        errors.add("send_chat_id_required")
+    if name in {"sendwidget", "inputwidgetmessagecontent"}:
+        _, problems = widget_budget(payload.get("html"), payload.get("chat_data", ""),
+                                    payload.get("public_data", ""))
+        errors |= problems
+    if name in {"sendsharedwidget", "editmessagewidgetdata", "editsharedwidgetdata", "answerwidgetquery"}:
+        for field in ("chat_data", "public_data", "data"):
+            if field in payload:
+                raw = text_bytes(payload[field])
+                if raw is None or len(raw) > 1024:
+                    errors.add("widget_" + field + "_invalid_or_oversize")
+    return {"semantic_supported": True, "semantic_errors": sorted(errors),
+            "valid_semantics": not errors}
+
+
+def read_widget_file(path):
+    with path.open("rb") as stream:
+        raw = stream.read(MAX_JSON + 1)
+    if len(raw) > MAX_JSON:
+        raise CheckError("Local widget input exceeds read limit")
+    try:
+        return raw.decode("utf-8")
+    except UnicodeError:
+        raise CheckError("Local widget input is not valid UTF-8") from None
 
 
 def version_value(value):
@@ -279,8 +596,16 @@ def main(argv=None) -> int:
         p.add_argument("name")
         if command == "validate":
             p.add_argument("--payload", type=Path, required=True)
+            p.add_argument("--offline", action="store_true", help="reviewed semantic checks only, no live table")
+            p.add_argument("--chat-type", choices=("private", "group", "supergroup", "channel",
+                                                   "channel_direct_messages"), help="known target chat context")
     doc = sub.add_parser("doc")
     doc.add_argument("topic", choices=tuple(DOCS))
+    widget = sub.add_parser("widget-check", help="local UTF-8/zlib budget and heuristic profile lint")
+    widget.add_argument("--html", type=Path, required=True)
+    widget.add_argument("--chat-data", type=Path, help="file containing exact state string")
+    widget.add_argument("--public-data", type=Path, help="file containing exact public state string")
+    widget.add_argument("--strict-profile", action="store_true")
     project = sub.add_parser("project")
     project.add_argument("--root", type=Path, default=Path.cwd())
     args = parser.parse_args(argv)
@@ -302,15 +627,36 @@ def main(argv=None) -> int:
         if args.command == "project":
             print(json.dumps(inspect_project(args.root), indent=2))
             return 0
+        if args.command == "widget-check":
+            result = widget_check(read_widget_file(args.html),
+                                  read_widget_file(args.chat_data) if args.chat_data else "",
+                                  read_widget_file(args.public_data) if args.public_data else "",
+                                  strict=args.strict_profile)
+            print(json.dumps(result, indent=2))
+            return 0 if result["valid"] else 1
+        if args.command == "validate":
+            if not IDENT.fullmatch(args.name):
+                raise CheckError("Expected a single API method/type identifier")
+            payload = read_json(args.payload)
+            semantic = semantic_checks(args.kind, args.name, payload, args.chat_type)
+            if args.offline:
+                if not semantic["semantic_supported"]:
+                    raise CheckError("No reviewed offline semantic checks for this method/type")
+                result = {"valid_top_level": None, "evidence": "offline_reviewed_semantics",
+                          "review_baseline": BASELINES["bot"][0],
+                          "scope": "selected static constraints only; live field table and runtime not validated"}
+            else:
+                body, url = lookup(args.kind, args.name)
+                result = validate_payload(body, args.kind, payload)
+                result.update(source=url, checked_at_utc=now(), evidence="live_official_field_table",
+                              scope="live top-level field table plus selected reviewed semantic checks; not full schema/runtime")
+            result.update(semantic)
+            print(json.dumps(result, indent=2))
+            return 1 if result["valid_top_level"] is False or result["valid_semantics"] is False else 0
         if args.command == "doc":
             body, url = fetch(DOCS[args.topic])
         else:
             body, url = lookup(args.kind, args.name)
-        if args.command == "validate":
-            result = validate_payload(body, args.kind, read_json(args.payload))
-            result.update(source=url, checked_at_utc=now())
-            print(json.dumps(result, indent=2))
-            return 0 if result["valid_top_level"] else 1
         print(f"Source: {url}\nChecked: {now()}\n\n{body}")
         return 0
     except (CheckError, OSError) as error:
