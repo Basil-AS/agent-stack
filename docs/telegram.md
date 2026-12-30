@@ -8,7 +8,7 @@
 
 На macOS/Linux/Windows установщик включает навык в общий управляемый каталог при выборе `--profile telegram` (Windows: `py -3`). В другом окружении скопируйте **всю папку** `skills/telegram-development/` в поддерживаемый вашим агентом каталог навыков или загрузите её как персональный skill в облачном интерфейсе. Не подключайте одновременно несколько конкурирующих Telegram-сборников. Существующие неуправляемые навыки установщик не удаляет.
 
-Примеры запросов агенту: «Добавь Rich Messages с таблицей и fallback», «Спроектируй Mini App с проверкой initData», «Подготовь tgcloud-проект с SQLite, KV и cron, пока без деплоя», «Проверь Telegram payload и совместимость установленного SDK».
+Примеры запросов агенту: «Добавь AI-стриминг с sendMessageDraft, sendRichMessageDraft, кнопкой остановки и sendChatAction для групп», «Добавь Rich Messages с таблицей и fallback», «Спроектируй Mini App с проверкой initData», «Подготовь tgcloud-проект с SQLite, KV и cron, пока без деплоя», «Проверь Telegram payload и совместимость установленного SDK».
 
 ## Проверка актуальности
 
@@ -16,9 +16,14 @@
 
 ```bash
 python3 skills/telegram-development/scripts/tg_api.py check --surface all
+python3 skills/telegram-development/scripts/tg_api.py lookup method sendChatAction
+python3 skills/telegram-development/scripts/tg_api.py lookup method sendMessageDraft
+python3 skills/telegram-development/scripts/tg_api.py lookup method sendRichMessageDraft
 python3 skills/telegram-development/scripts/tg_api.py lookup method sendRichMessage
 python3 skills/telegram-development/scripts/tg_api.py lookup type InputRichMessage
 python3 skills/telegram-development/scripts/tg_api.py doc widgets
+python3 skills/telegram-development/scripts/tg_api.py doc formatting
+python3 skills/telegram-development/scripts/tg_api.py doc payments
 python3 skills/telegram-development/scripts/tg_api.py project --root .
 ```
 
@@ -36,7 +41,22 @@ python3 skills/telegram-development/scripts/tg_api.py project --root .
 python3 skills/telegram-development/scripts/tg_api.py validate method sendRichMessage --payload payload.json
 ```
 
-Это проверка только верхнеуровневых имён и обязательности из явной таблицы метода/type (0 — нет найденных нарушений, 1 — нарушены имена/обязательность, 2 — не удалось установить контракт). Она не отправляет сообщения, не проверяет вложенные типы/условия и не заменяет тестирование Telegram-клиента. Инструмент не обращается к токенам/ботам, не устанавливает пакеты и не выполняет `push` / `migrate`.
+Проверяются верхнеуровневые поля из текущей официальной таблицы и отдельные семантические ограничения, в том числе chat action, draft, Rich Messages, ephemeral и Widgets. `--chat-type` задаёт известный контекст чата; права, вложенная схема, реальный клиент и доставка не проверяются. `--offline` запускает только встроенные проверенные ограничения и честно помечает отсутствие сверки с актуальной таблицей. Неподдерживаемая офлайн-проверка завершается кодом 2.
+
+Коды: 0 — проверенные ограничения не нарушены; 1 — найдено нарушение; 2 — проверка не завершена; 3 — обнаружен дрейф при strict-baseline. Инструмент не отправляет сообщения, не читает токены, не выводит значения полей payload, не устанавливает пакеты и не выполняет `push` / `migrate`.
+
+## Нативный отклик и потоковые ответы
+
+- Быстрая операция: сразу ответ; заметное ожидание в допустимом чате: `sendChatAction` (typing/upload и другие действия), ограниченный heartbeat до завершения.
+- Приватный чат бота: `sendMessageDraft` для текста либо `sendRichMessageDraft` для структурированного ответа. Используйте один draft_id, обработайте остановку и отправьте итоговое сообщение отдельно; thinking-блок нельзя оставлять в истории.
+- В группах и Business применяйте подходящий chat action; в каналах и channel DMs этот метод запрещён. Для персональных групповых ответов рассмотрите ephemeral messages. Контексты, условия, исключения и примеры — в [messaging.md](../skills/telegram-development/references/messaging.md).
+
+```bash
+python3 skills/telegram-development/scripts/tg_api.py validate method sendMessageDraft --payload draft.json --chat-type private --offline
+python3 skills/telegram-development/scripts/tg_api.py widget-check --html widget.html --strict-profile
+```
+
+Widget-проверка учитывает UTF-8, zlib уровня 9 и ограничения chat_data/public_data (файлы точных строк через `--chat-data` / `--public-data`). Статическая эвристика профиля выявляет распространённые неподдерживаемые конструкции, но не гарантирует безопасность или совместимость с клиентом.
 
 ## Обновление собственной реализации
 
@@ -46,6 +66,7 @@ python3 skills/telegram-development/scripts/tg_api.py validate method sendRichMe
 python3 scripts/embed-installer.py
 python3 scripts/embed-installer.py --check
 bash install-agent-stack.sh --self-test
+python3 install-agent-stack.py --self-test
 python3 -m unittest discover -s tests
 ```
 

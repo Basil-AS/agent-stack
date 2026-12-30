@@ -5,7 +5,7 @@ The only authority for Telegram API contracts is current official documentation 
 | Topic | Primary source |
 | --- | --- |
 | Bot API and release changes | https://core.telegram.org/bots/api ; https://core.telegram.org/bots/api-changelog.md |
-| Machine-readable index and definitions | https://core.telegram.org/bots/api.md ; https://core.telegram.org/bots/api/types.md ; https://core.telegram.org/bots/api/rich-messages.md |
+| Machine-readable index and definitions | https://core.telegram.org/bots/api.md ; https://core.telegram.org/bots/api/types.md ; https://core.telegram.org/bots/api/rich-messages.md ; https://core.telegram.org/bots/api/formatting.md |
 | Official feature/limits guides | https://core.telegram.org/bots/features ; https://core.telegram.org/bots/faq |
 | Mini Apps and login | https://core.telegram.org/bots/webapps ; https://core.telegram.org/bots/telegram-login |
 | HTML Widgets | https://core.telegram.org/bots/widgets |

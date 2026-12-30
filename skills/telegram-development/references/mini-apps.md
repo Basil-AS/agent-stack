@@ -15,3 +15,7 @@ For standalone websites/apps use current [Telegram Login](https://core.telegram.
 
 ## Test matrix
 Unit test signature verification (official vectors plus synthetic tampered, stale, duplicate and replay data), authorization, API validation and idempotency. Use local bridge mock for deterministic integration tests and explicitly label its limits. Exercise actual mobile WebViews (Android/iOS as available), desktop, light/dark, safe area, rotated/resize, keyboard, denied permissions, offline/slow backend, old client, launches lacking signed context, deep link, close/reopen and payments in authorized test flows. Generic browser tests alone cannot prove Telegram parity.
+
+## Launch and origin boundaries
+
+Bot API 10.2 introduced origin restrictions for Mini App methods; from 2026-07-20 the protection is enabled by default (see [changelog](https://core.telegram.org/bots/api-changelog#july-14-2026)). Keep privileged bridge calls on the original registered Mini App origin; external navigation cannot assume bridge access. BotFather offers an opt-out, but keep the protection enabled and avoid untrusted links. Distinguish the Telegram bridge restriction from ordinary HTTPS backend/CORS requests; test real clients and redirects. For join-request Mini Apps, validate the signed query context and resolve via the bot-platform flow, not an unverified frontend approval. Separate widget profile limitations from the full Mini App WebView.
