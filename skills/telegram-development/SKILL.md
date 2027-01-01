@@ -7,6 +7,13 @@ description: Design, implement, review, debug and verify Telegram bots, Bot API 
 
 Own Telegram platform decisions; keep the host project's stack and engineering workflow. Agent Stack's source-driven-development/search-first and Context7 own research; ui-ux-pro-max owns visual direction for Mini Apps; the existing browser, security and CI skills own generic checks. Do not load overlapping Telegram packs or install a framework merely because this skill activates.
 
+## Shared bot foundation
+
+- For new bots and bot code changes, check trusted project instructions and locked dependencies first. Otherwise look for `<owner>/telegram-core` under the canonical project owner, never a fork or a same-named registry package. Verify the source and supported adapter before use. If no core exists, keep unrelated projects independent. If a required core is unavailable, report the blocker and preserve existing pins.
+- Reuse the owner's adapter for Bot API routing, owner-managed access, menus, messages and progress. Keep domain logic in the bot. Preserve per-bot grants and private endpoint policy. Never publish private configuration or silently switch to a public endpoint.
+- Compare the pin with the latest compatible stable release. Review migrations, update the dependency and lockfile using project tooling, then test access decisions, callbacks, message fallback and API routing. Report old/new pins or the reason for deferral. No floating branches, runtime pulls or copied code.
+- Change shared behavior in the core first. Release it within authorization, then update consumers through tested PRs. When working on the core itself, test its adapters instead of depending on itself.
+
 ## First: establish the contract
 
 1. Inspect project instructions, working tree, language, dependency manifests/lockfiles, installed SDK version, existing handlers, storage and hosting. Establish bot identity without credentials, target chat types, client versions and desired user journeys. Choose a surface: ordinary message → rich message → widget → Mini App only as complexity requires. For slow replies, choose native feedback before implementing placeholder messages: private drafts for streaming, chat actions for eligible non-streaming/group/Business/media flows, context-aware fallback otherwise. Read messaging.md.
