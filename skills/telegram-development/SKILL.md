@@ -9,7 +9,7 @@ Own Telegram platform decisions; keep the host project's stack and engineering w
 
 ## Shared bot foundation
 
-- For new bots and bot code changes, check trusted project instructions and locked dependencies first. Otherwise look for `<owner>/telegram-core` under the canonical project owner, never a fork or a same-named registry package. Verify the source and supported adapter before use. If no core exists, keep unrelated projects independent. If a required core is unavailable, report the blocker and preserve existing pins.
+- For new bots and bot code changes, check trusted project instructions and locked dependencies first. Otherwise look for `<owner>/tg-core` under the canonical project owner, never a fork or a same-named registry package. Verify the source and supported adapter before use. If no core exists, keep unrelated projects independent. If a required core is unavailable, report the blocker and preserve existing pins.
 - Reuse the owner's adapter for Bot API routing, owner-managed access, menus, messages and progress. Keep domain logic in the bot. Preserve per-bot grants and private endpoint policy. Never publish private configuration or silently switch to a public endpoint.
 - Compare the pin with the latest compatible stable release. Review migrations, update the dependency and lockfile using project tooling, then test access decisions, callbacks, message fallback and API routing. Report old/new pins or the reason for deferral. No floating branches, runtime pulls or copied code.
 - Change shared behavior in the core first. Release it within authorization, then update consumers through tested PRs. When working on the core itself, test its adapters instead of depending on itself.
